@@ -361,11 +361,11 @@ All EEPEOMs on the boards should be programmed before sending to users. If it is
 
 Option \[-board=\] is used to set the BOARD_ID parameter. It must be set to “imx8mpevkpwra0” for the 8MPLUSLPD4-PWR board (mandatory).
 
-If use the \[-brev=\] option(Range: A0~A9, B0~B9,…, N0~N9, O0~O9), the revision information of the Board will be modified. If this option is not used, the default Board revision will be used. Please use capital letters.
+If use the \[-brev=\] option(`Range: A0~A9, B0~B9,…, N0~N9, O0~O9`), the revision information of the Board will be modified. If this option is not used, the default Board revision will be used. Please use capital letters.
 
-If use the \[-srev=\] option(Range: A0~A9, B0~B9,…, N0~N9, O0~O9), the revision information of the SoC will be modified. If this option is not used, the default SoC revision will be used. Please use capital letters.
+If use the \[-srev=\] option(`Range: A0~A9, B0~B9,…, N0~N9, O0~O9`), the revision information of the SoC will be modified. If this option is not used, the default SoC revision will be used. Please use capital letters.
 
-If use the \[-sn=\] option(Range: 1~65535), the Board Serial Number will be modified. If this option is not used, it will be set to 1.
+If use the \[-sn=\] option(`Range: 1~65535`), the Board Serial Number will be modified. If this option is not used, it will be set to 1.
 
 If the options \[-brev=\] \[-srev=\] and \[-sn=\] are all not used, the EEPROM will be programmed with the default values.
 
@@ -499,9 +499,8 @@ CPU board 8MPLUSLPD4-PWR support monitor and eeprom.
 
 From version bcu_1.0.128, named imx8mpevk and imx8mpevkpwr respectively.
 
-**NOTE:**
-
-From version bcu_1.0.128, BCU supports the auto detect board function. If you want to use monitor function on i.MX8MP-EVK, please use these two CMDs:
+**NOTE:**  
+**From version bcu_1.0.128, BCU supports the auto detect board function. If you want to use monitor function on i.MX8MP-EVK, please use these two CMDs:**
 
 `$ sudo ./bcu monitor [-id=] [-dump] [-hz=]`
 
@@ -677,10 +676,9 @@ Support i.MX943-19x19-EVK(A0) and (B1).
 
 i.MX943 supports 6 boot modes in BCU.
 
-**NOTE:  
-**_For the i.MX943-19x19-EVK(A0) board, the BCU can function properly only when the first pin of the SW7 DIP switch is set to ON._
-
-_For the i.MX943-19x19-EVK(B1) board, the BCU can work normally only after setting the SW7 DIP switch to 00xx (\[0:3\])._
+**NOTE:**  
+**_For the i.MX943-19x19-EVK(A0) board, the BCU can function properly only when the first pin of the SW7 DIP switch is set to ON._**  
+**_For the i.MX943-19x19-EVK(B1) board, the BCU can work normally only after setting the SW7 DIP switch to 00xx (\[0:3\])._**
 
 BOOTMODE_NAME for i.MX943 boards:
 
