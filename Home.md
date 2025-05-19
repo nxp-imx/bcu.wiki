@@ -8,60 +8,60 @@
 
 | **DATE** | **Release notes** | **DESCRIPTION** | **MODIFIED BY** |
 | --- | --- | --- | --- |
-| 2025.5.7 | [Bcu_1.1.118](#_Bcu_1.1.118) | Correct the gpio name for imx943evk19a0 and imx943evk19b1 | Xiaoning Wang |
-| 2025.5.6 | [Bcu_1.1.117](#_Bcu_1.1.117) | Fix eeprom content of imx943evk19b1 | Xiaoning Wang |
-| 2025.4.29 | [Bcu_1.1.115](#_Bcu_1.1.115) | Add i.MX943 19x19 EVK proto1 and proto2 support<br>Some bug fixes. Please pay attention to [NOTE in List of available commands & their functions](#_2.2_List_of) | Xiaoning Wang |
-| 2024.9.2 | [Bcu_1.1.100](#_Bcu_1.1.100) | Some bug fixes. Please pay attention for [the usage of M7 UART on i.MX95](#_3.7.1_i.MX95_M7). | Xiaoning Wang |
-| 2024.8.1 | [Bcu_1.1.92](#_Bcu_1.1.92) | Add imx8ulpwatchref board support | Xiaoning Wang |
-| 2024.7.4 | [Bcu_1.1.89](#_Bcu_1.1.89) | i.MX91 boot mode fix | Xiaoning Wang |
-| 2024.6.4 | [Bcu_1.1.88](#_Bcu_1.1.88) | Add i.MX93 14x14 EVK support | Xiaoning Wang |
-| 2024.5.8 | [Bcu_1.1.79](#_Bcu_1.1.79) | Add i.MX95 15x15 EVK support<br>Add i.MX91 11x11 EVK support<br>Add i.MX91 QSB support | Xiaoning Wang |
-| 2023.12.15 | [Bcu_1.1.75](#_Bcu_1.1.75) | Add i.MX95 19x19 EVK support<br>Show SN when use lsftdi command | Xiaoning Wang |
-| 2023.6.6 | [Bcu_1.1.68](#_Bcu_1.1.68) | Remove the unsupported gpio pins on imx93qsb | Xiaoning Wang |
-| 2023.5.16 | [Bcu_1.1.67](#_Bcu_1.1.67) | Add some new boards support | Xiaoning Wang |
-| 2022.4.22 | [Bcu_1.1.52](#_Bcu_1.1.52) | Add imx93evk11 support | Xiaoning Wang |
-| 2022.3.16 | [Bcu_1.1.47](#_Bcu_1.1.47) | Add imx8ulpwatchval support | Xiaoning Wang |
-| 2022.3.8 | [Bcu_1.1.45](#_Bcu_1.1.45) | Add imx8ulpevkb2 support | Xiaoning Wang |
-| 2021.12.13 | [Bcu_1.1.38](#_Bcu_1.1.38) | Bug fix | Xiaoning Wang |
-| 2021.10.26 | [Bcu_1.1.37](#_Bcu_1.1.37) | Support i.MX8ULP-EVK9 | Xiaoning Wang |
-| 2021.9.15 | [Bcu_1.1.36](#_Bcu_1.1.36) | Support temperature sensor | Xiaoning Wang |
-| 2021.8.31 | [Bcu_1.1.35](#_Bcu_1.1.35) | Support server function | Xiaoning Wang |
-| 2021.8.12 | [Bcu_1.1.30](#_Bcu_1.1.30) | Support val_board_2 | Xiaoning Wang |
-| 2021.8.2 | [Bcu_1.1.29](#_Bcu_1.1.29) | Improve sampling speed | Xiaoning Wang |
-| 2021.6.8 | [Bcu_1.1.28](#_Bcu_1.1.28) | Add DXL EVK C1 board support;<br>Bug fix | Xiaoning Wang |
-| 2021.5.6 | [Bcu_1.1.26](#_Bcu_1.1.26) | Fix the path of bcu_config.yaml | Xiaoning Wang |
-| 2021.4.2 | [Bcu_1.1.25](#_Bcu_1.1.25) | License check | Xiaoning Wang |
-| 2021.3.19 | [Bcu_1.1.24](#_Bcu_1.1.24) | Add OpenOCD debug usage([Section 2.7](#_2.7_OpenOCD_remote)) | Xiaoning Wang |
-| 2021.3.9 | [Bcu_1.1.24](#_Bcu_1.1.24) | Fix upgrade extension name issue;<br>Remove the comma at the end of every line of csv file;<br>Support Snap Store | Xiaoning Wang |
-| 2021.3.1 | [Bcu_1.1.18](#_Bcu_1.1.18) | Generate executable files separately for Ubuntu20;<br>Bug fixes; | Xiaoning Wang |
-| 2021.1.26 | [Bcu_1.1.7](#_Bcu_1.1.7) | Support imx8ulpevk;<br>Improve get boot mode print;<br>Add -boothex= and -bootbin= to support setting more boot mode by users; | Xiaoning Wang |
-| 2021.1.12 | [Bcu_1.1.1](#_Bcu_1.1.1) | Support macOS 11.x;<br>Improve yaml config file version update function | Xiaoning Wang |
-| 2021.1.7 | [Bcu_1.0.253](#_Bcu_1.0.253) | Change -avg to -stats to dump all avg/max/min values in dump file; | Xiaoning Wang |
-| 2020.12.11 | [Bcu_1.0.246](#_Bcu_1.0.246) | Add imx8ulpevk board support;<br>Add imx8mpevkpwra1 support;<br>Improve the eeprom check function. | Xiaoning Wang |
-| 2020.11.27 | [Bcu_1.0.237](#_Bcu_1.0.237) | Add dump_avg when dump data to csv file in monitor function.<br>Disable auto find board function in default. | Xiaoning Wang |
-| 2020.11.5 | [Bcu_1.0.230](#_Bcu_1.0.230) | Add FTDI and AT24Cxx EEPROM support for Linux and Windows version;<br>Support auto recognize board by reading eeprom data | Xiaoning Wang |
-| 2020.9.1 | [Bcu_1.0.220](#_Bcu_1.0.220) | Add the get_boot_mode command to read the boot mode set by BCU;<br>Fix https access issue | Xiaoning Wang |
-| 2020.9.1 | [Bcu_1.0.216](#_Bcu_1.0.216) | Fix dump file rail name issue;<br>Fix the problem of low data accuracy of GROUP in dump file | Xiaoning Wang |
-| 2020.8.25 | [Bcu_1.0.212](#_Bcu_1.0.212) | add \[-hold=\] option for reset command and bug fix | Xiaoning Wang |
-| 2020.8.18 | [Bcu_1.0.209](#_Bcu_1.0.209) | Add get_level command and bug fix | Xiaoning Wang |
-| 2020.8.14 | [Bcu_1.0.205](#_Bcu_1.0.205) | Update imx8dxlevk sense resistors’ value | Xiaoning Wang |
-| 2020.8.13 | [Bcu_1.0.203](#_Bcu_1.0.203) | Add onoff command<br>Support imx8dxlevk-proto1b | Xiaoning Wang |
-| 2020.8.6 | [Bcu_1.0.195](#_Bcu_1.0.195) | show rms values for power as well when set \[-rms\] options | Xiaoning Wang |
-| 2020.7.28 | [](#_Bcu_1.0.173)[Bcu_1.0.1](#_Bcu_1.0.184)84 | fix the bipolar flag lost issue | Xiaoning Wang |
-| 2020.7.16 | [](#_Bcu_1.0.173)[Bcu_1.0.1](#_Bcu_1.0.179)79 | Add function to download PDF version of release note | Xiaoning Wang |
-| 2020.7.16 | [](#_Bcu_1.0.177)[Bcu_1.0.1](#_Bcu_1.0.175)77 | Add version compare function | Xiaoning Wang |
-| 2020.7.14 | [](#_Bcu_1.0.173)[Bcu_1.0.1](#_Bcu_1.0.175)75 | Use bipolar as default | Xiaoning Wang |
-| 2020.7.13 | [](#_Bcu_1.0.173)[Bcu_1.0.1](#_Bcu_1.0.162)73 | Add libcurl as a static lib on Linux version | Xiaoning Wang |
-| 2020.7.8 | [Bcu_1.0.166](#_Bcu_1.0.162) | Add hwfilter, bipolar and upgrade functions | Xiaoning Wang |
-| 2020.7.1 | [Bcu_1.0.158](#_Bcu_1.0.158) | Add groups editing function in the configuration file | Xiaoning Wang |
-| 2020.6.18 | [Bcu_1.0.153](#_Bcu_1.0.153) | Add groups for 8dxlevk and 8mpevkpwr | Xiaoning Wang |
-| 2020.5.15 | [Bcu_1.0.151](#_Bcu_1.0.151) | Switch libyaml to submodule | Xiaoning Wang |
-| 2020.5.12 | [Bcu_1.0.139](#_Bcu_1.0.139) | Support 8MPDDR3L and some new features about config file | Xiaoning Wang |
-| 2020.5.6 | [Bcu_1.0.133](#_Bcu_1.0.133) | Support yaml config file | Xiaoning Wang |
-| 2020.4.29 | [Bcu_1.0.130](#_Bcu_1.0.130) | Support two i.MX8MP VDBs | Xiaoning Wang |
-| 2020.4.7 | [Bcu_1.0.128](#_Bcu_1.0.128) | New features & bug fix | Xiaoning Wang |
-| 2020.3.31 | [Bcu_1.0.119](#_Bcu_1.0.119) | New features & bug fix | Xiaoning Wang |
-| 2020.3.27 | [Bcu_1.0.117](#_1.0.115-1.0.117) | Create this doc | Xiaoning Wang |
+| 2025.5.7 | [Bcu_1.1.118](#bcu_11118) | Correct the gpio name for imx943evk19a0 and imx943evk19b1 | Xiaoning Wang |
+| 2025.5.6 | [Bcu_1.1.117](#bcu_11117) | Fix eeprom content of imx943evk19b1 | Xiaoning Wang |
+| 2025.4.29 | [Bcu_1.1.115](#bcu_11115) | Add i.MX943 19x19 EVK proto1 and proto2 support<br>Some bug fixes. Please pay attention to [NOTE in List of available commands & their functions](#22-list-of-available-commands--their-functions) | Xiaoning Wang |
+| 2024.9.2 | [Bcu_1.1.100](#bcu_11100) | Some bug fixes. Please pay attention for [the usage of M7 UART on i.MX95](#371-imx95-m7-uart-console-usage). | Xiaoning Wang |
+| 2024.8.1 | [Bcu_1.1.92](#bcu_1192) | Add imx8ulpwatchref board support | Xiaoning Wang |
+| 2024.7.4 | [Bcu_1.1.89](#bcu_1189) | i.MX91 boot mode fix | Xiaoning Wang |
+| 2024.6.4 | [Bcu_1.1.88](#bcu_1188) | Add i.MX93 14x14 EVK support | Xiaoning Wang |
+| 2024.5.8 | [Bcu_1.1.79](#bcu_1179) | Add i.MX95 15x15 EVK support<br>Add i.MX91 11x11 EVK support<br>Add i.MX91 QSB support | Xiaoning Wang |
+| 2023.12.15 | [Bcu_1.1.75](#bcu_1175) | Add i.MX95 19x19 EVK support<br>Show SN when use lsftdi command | Xiaoning Wang |
+| 2023.6.6 | [Bcu_1.1.68](#bcu_1168) | Remove the unsupported gpio pins on imx93qsb | Xiaoning Wang |
+| 2023.5.16 | [Bcu_1.1.67](#bcu_1167) | Add some new boards support | Xiaoning Wang |
+| 2022.4.22 | [Bcu_1.1.52](#bcu_1152) | Add imx93evk11 support | Xiaoning Wang |
+| 2022.3.16 | [Bcu_1.1.47](#bcu_1147) | Add imx8ulpwatchval support | Xiaoning Wang |
+| 2022.3.8 | [Bcu_1.1.45](#bcu_1145) | Add imx8ulpevkb2 support | Xiaoning Wang |
+| 2021.12.13 | [Bcu_1.1.38](#bcu_1138) | Bug fix | Xiaoning Wang |
+| 2021.10.26 | [Bcu_1.1.37](#bcu_1137) | Support i.MX8ULP-EVK9 | Xiaoning Wang |
+| 2021.9.15 | [Bcu_1.1.36](#bcu_1136) | Support temperature sensor | Xiaoning Wang |
+| 2021.8.31 | [Bcu_1.1.35](#bcu_1135) | Support server function | Xiaoning Wang |
+| 2021.8.12 | [Bcu_1.1.30](#bcu_1130) | Support val_board_2 | Xiaoning Wang |
+| 2021.8.2 | [Bcu_1.1.29](#bcu_1129) | Improve sampling speed | Xiaoning Wang |
+| 2021.6.8 | [Bcu_1.1.28](#bcu_1128) | Add DXL EVK C1 board support;<br>Bug fix | Xiaoning Wang |
+| 2021.5.6 | [Bcu_1.1.26](#bcu_1126) | Fix the path of bcu_config.yaml | Xiaoning Wang |
+| 2021.4.2 | [Bcu_1.1.25](#bcu_1125) | License check | Xiaoning Wang |
+| 2021.3.19 | [Bcu_1.1.24](#bcu_1124) | Add OpenOCD debug usage([Section 2.7](#_2.7_OpenOCD_remote)) | Xiaoning Wang |
+| 2021.3.9 | [Bcu_1.1.24](#bcu_1124) | Fix upgrade extension name issue;<br>Remove the comma at the end of every line of csv file;<br>Support Snap Store | Xiaoning Wang |
+| 2021.3.1 | [Bcu_1.1.18](#bcu_1118) | Generate executable files separately for Ubuntu20;<br>Bug fixes; | Xiaoning Wang |
+| 2021.1.26 | [Bcu_1.1.7](#bcu_117) | Support imx8ulpevk;<br>Improve get boot mode print;<br>Add -boothex= and -bootbin= to support setting more boot mode by users; | Xiaoning Wang |
+| 2021.1.12 | [Bcu_1.1.1](#bcu_111) | Support macOS 11.x;<br>Improve yaml config file version update function | Xiaoning Wang |
+| 2021.1.7 | [Bcu_1.0.253](#bcu_10253) | Change -avg to -stats to dump all avg/max/min values in dump file; | Xiaoning Wang |
+| 2020.12.11 | [Bcu_1.0.246](#bcu_10246) | Add imx8ulpevk board support;<br>Add imx8mpevkpwra1 support;<br>Improve the eeprom check function. | Xiaoning Wang |
+| 2020.11.27 | [Bcu_1.0.237](#bcu_10237) | Add dump_avg when dump data to csv file in monitor function.<br>Disable auto find board function in default. | Xiaoning Wang |
+| 2020.11.5 | [Bcu_1.0.230](#bcu_10230) | Add FTDI and AT24Cxx EEPROM support for Linux and Windows version;<br>Support auto recognize board by reading eeprom data | Xiaoning Wang |
+| 2020.9.1 | [Bcu_1.0.220](#bcu_10220) | Add the get_boot_mode command to read the boot mode set by BCU;<br>Fix https access issue | Xiaoning Wang |
+| 2020.9.1 | [Bcu_1.0.216](#bcu_10216) | Fix dump file rail name issue;<br>Fix the problem of low data accuracy of GROUP in dump file | Xiaoning Wang |
+| 2020.8.25 | [Bcu_1.0.212](#bcu_10212) | add \[-hold=\] option for reset command and bug fix | Xiaoning Wang |
+| 2020.8.18 | [Bcu_1.0.209](#bcu_10209) | Add get_level command and bug fix | Xiaoning Wang |
+| 2020.8.14 | [Bcu_1.0.205](#bcu_10205) | Update imx8dxlevk sense resistors’ value | Xiaoning Wang |
+| 2020.8.13 | [Bcu_1.0.203](#bcu_10203) | Add onoff command<br>Support imx8dxlevk-proto1b | Xiaoning Wang |
+| 2020.8.6 | [Bcu_1.0.195](#bcu_10195) | show rms values for power as well when set \[-rms\] options | Xiaoning Wang |
+| 2020.7.28 | [Bcu_1.0.184](#bcu_10184) | fix the bipolar flag lost issue | Xiaoning Wang |
+| 2020.7.16 | [Bcu_1.0.179](#bcu_10179) | Add function to download PDF version of release note | Xiaoning Wang |
+| 2020.7.16 | [Bcu_1.0.177](#bcu_10177) | Add version compare function | Xiaoning Wang |
+| 2020.7.14 | [Bcu_1.0.175](#bcu_10175) | Use bipolar as default | Xiaoning Wang |
+| 2020.7.13 | [Bcu_1.0.173](#bcu_10173) | Add libcurl as a static lib on Linux version | Xiaoning Wang |
+| 2020.7.8 | [Bcu_1.0.166](#bcu_10162) | Add hwfilter, bipolar and upgrade functions | Xiaoning Wang |
+| 2020.7.1 | [Bcu_1.0.158](#bcu_10158) | Add groups editing function in the configuration file | Xiaoning Wang |
+| 2020.6.18 | [Bcu_1.0.153](#bcu_10153) | Add groups for 8dxlevk and 8mpevkpwr | Xiaoning Wang |
+| 2020.5.15 | [Bcu_1.0.151](#bcu_10151) | Switch libyaml to submodule | Xiaoning Wang |
+| 2020.5.12 | [Bcu_1.0.139](#bcu_10139) | Support 8MPDDR3L and some new features about config file | Xiaoning Wang |
+| 2020.5.6 | [Bcu_1.0.133](#bcu_10133) | Support yaml config file | Xiaoning Wang |
+| 2020.4.29 | [Bcu_1.0.130](#bcu_10130) | Support two i.MX8MP VDBs | Xiaoning Wang |
+| 2020.4.7 | [Bcu_1.0.128](#bcu_10128) | New features & bug fix | Xiaoning Wang |
+| 2020.3.31 | [Bcu_1.0.119](#bcu_10119) | New features & bug fix | Xiaoning Wang |
+| 2020.3.27 | [Bcu_1.0.117](#10115-10117) | Create this doc | Xiaoning Wang |
 
 
 ## 1 Introduction
@@ -222,7 +222,7 @@ When measuring power, you can use the \[-dump=xxx\] option to output data to a "
 | --- | --- |
 | \[-board=MODEL\] | Set the board model, list of available models is shown in lsboards command |
 | \[-id=ID\] | Select the target board with location id(when there are multiple boards), the location id can be viewed by using command lsftdi |
-| \[-auto\] | Find the board on the host automatically. This function need EEPROM support. Please check [Section 2.5](#_2.5_EEPROM_&) for more details. |
+| \[-auto\] | Find the board on the host automatically. This function need EEPROM support. Please check [Section 2.5](#25-eeprom--multi-boards-usage) for more details. |
 | \[BOOTMODE_NAME\] | Setting boot mode as the booting method. If the option<br>\[BOOTMODE_NAME\] is not provided, the board will boot from the Boot Switch on the board. |
 | \[-boothex=\] | Setting boot mode with the hex value. In case the BOOTMODE_NAME does not include all boot modes.<br>For example:<br>`$ sudo ./bcu reset -boothex=0x1A -board=xxx`<br>`$ sudo ./bcu reset -boothex=1A -board=xxx` |
 | \[-bootbin=\] | Setting boot mode with the binary value. In case the BOOTMODE_NAME does not include all boot modes.<br>For example:<br>`$ sudo ./bcu reset -bootbin=1001 -board=xxx` |
@@ -250,7 +250,7 @@ When measuring power, you can use the \[-dump=xxx\] option to output data to a "
 |[-hwfilter]|8x Hardware Filter<br>Voltage and current values will be read from avg register which contain a rolling average of the eight most recent VBUS/VSENSE results.|
 |[-unipolar]|Change the current measurement range from (-100mA~100mA) to (0mA~100mA).<br>**NOTE:**The PAC's bipolar mode enabled by default can report negatives values. This feature allows better precision in low power modes because it can sense signal's noise or capacitor's charge/discharge for example. However, users can switch in unipolar mode by using this option.|
 |[-temp]|Show the temperature of SoC. If [-dump] is set as well, the temperature data will be dump in the last column of the csv file.|
-|HOT-KEYs|Please refer to [Section 4.2 Hot-keys support](#_4.2_Hot-keys_support).|
+|HOT-KEYs|Please refer to [Section 4.2 Hot-keys support](#42-hot-keys-support).|
 
 - eeprom command
 
@@ -286,7 +286,7 @@ When measuring power, you can use the \[-dump=xxx\] option to output data to a "
 | **Options** | **Descriptions** |
 | --- | --- |
 | \[BOOTMODE_NAME\] | Booting from emmc device |
-| \[-boothex=\]<br>\[-bootbin=\] | Please refer to [Section 2.3](#_2.3_General_options). |
+| \[-boothex=\]<br>\[-bootbin=\] | Please refer to [Section 2.3](#23-general-options-for-all-commands). |
 
 - upgrade command
 
@@ -717,7 +717,7 @@ For example, on i.MX8DXL-EVK:
 
 **NOTE:**
 
-If the resistance value of the sensing resistor is changed/reworked, please modify the corresponding resistance value in the configuration file(config.yaml) . For the specific modification method, please refer to [Section 4.5](#_4.5_Yaml_config)
+If the resistance value of the sensing resistor is changed/reworked, please modify the corresponding resistance value in the configuration file(config.yaml) . For the specific modification method, please refer to [Section 4.5](#45-yaml-config-file-usage)
 
 ### 4.2 Hot-keys support
 
@@ -899,7 +899,7 @@ If the new version of the BCU has major changes to the configuration file, the u
 
 ### 4.6 Some other options
 
-Please refer to [Section 2.4](#_2.4_Options_for) for some statistics and sampling setting options.
+Please refer to [Section 2.4](#24-options-for-specific-command) for some statistics and sampling setting options.
 
 #### 4.6.1 Server function
 
@@ -984,7 +984,7 @@ $ make
 
 ### Bcu_1.1.115
 
-The “onoff” and "reset" commands of this version behave differently from the previous official version. Please pay attention to [NOTE in List of available commands & their functions](#_2.2_List_of)
+The “onoff” and "reset" commands of this version behave differently from the previous official version. Please pay attention to [NOTE in List of available commands & their functions](#22-list-of-available-commands--their-functions)
 
 New fetures:
 
@@ -998,7 +998,7 @@ Fixes:
 ### Bcu_1.1.100
 
 - Some bug fixes
-- Please pay attention for [the usage of M7 UART on i.MX95](#_3.7.1_i.MX95_M7).
+- Please pay attention for [the usage of M7 UART on i.MX95](#371-imx95-m7-uart-console-usage).
 
 ### Bcu_1.1.92
 
