@@ -1,13 +1,23 @@
 # Board Remote Control Utilities(BCU) Release Notes
 
-**Ver. 1.1.123**
+**Ver. 1.1.132**
 
-**2025.10.22**
+**2026.12.3**
+
+[Download BCU 1.1.132](https://github.com/nxp-imx/bcu/releases/tag/bcu_1.1.132) (GitHub pre-release). This page describes the `bcu_1.1.132` tag.
 
 ## Revision History
 
+Dates for 1.1.124 and later are GitHub publication dates (UTC).
+
 | **DATE** | **Release notes** | **DESCRIPTION** | **MODIFIED BY** |
 | --- | --- | --- | --- |
+| 2026.12.3 | [Bcu_1.1.132](#bcu_11132) | Linux and Windows ARM64 binaries; S32N79-RDB power and temperature monitoring | Xiaoning Wang |
+| 2026.6.22 | [Bcu_1.1.130](#bcu_11130) | Add `val_board_14` support | Xiaoning Wang |
+| 2026.5.28 | [Bcu_1.1.129](#bcu_11129) | S32N79-RDB GPIO and RCON boot configuration; FTDI enumeration and serial number updates | Joseph Guo |
+| 2025.12.4 | [Bcu_1.1.128](#bcu_11128) | Correct i.MX952 power groups | Xiaoning Wang |
+| 2025.11.26 | [Bcu_1.1.125](#bcu_11125) | Add i.MX952 15x15 EVK support | Xiaoning Wang |
+| 2025.11.5 | [Bcu_1.1.124](#bcu_11124) | i.MX952 19x19 EVK, BCUsd-PTC commands, automatic measurement range, and Windows build fix | Xiaoning Wang |
 | 2025.10.22 | [Bcu_1.1.123](#bcu_11123) | Add i.MX943 OBX and i.MX93W EVK support | Xiaoning Wang |
 | 2025.7.28 | [Bcu_1.1.120](#bcu_11120) | Remove upgrade and uuu commands | Xiaoning Wang |
 | 2025.5.7 | [Bcu_1.1.118](#bcu_11118) | Correct the gpio name for imx943evk19a0 and imx943evk19b1 | Xiaoning Wang |
@@ -78,6 +88,7 @@
   - [2.5 EEPROM & Multi-boards usage](#25-eeprom--multi-boards-usage)
   - [2.6 Power measurement and dump in the background on Linux host](#26-power-measurement-and-dump-in-the-background-on-linux-host)
   - [2.7 OpenOCD remote debug usage](#27-openocd-remote-debug-usage)
+  - [2.8 BCUsd-PTC temperature control](#28-bcusd-ptc-temperature-control)
 - [3 Supported Platforms](#3-supported-platforms)
   - [3.1 i.MX8MP-EVK](#31-imx8mp-evk)
   - [3.2 i.MX8DXL-EVK](#32-imx8dxl-evk)
@@ -88,6 +99,9 @@
   - [3.7 i.MX95 series](#37-imx95-series)
   - [3.8 i.MX91 series](#38-imx91-series)
   - [3.9 i.MX943 series](#39-imx943-series)
+  - [3.10 i.MX952 series](#310-imx952-series)
+  - [3.11 S32N79-RDB](#311-s32n79-rdb)
+  - [3.12 Additional board profiles](#312-additional-board-profiles)
 - [4 Monitor Usage](#4-monitor-usage)
   - [4.1 Modify the measurement range](#41-modify-the-measurement-range)
   - [4.2 Hot-keys support](#42-hot-keys-support)
@@ -98,8 +112,8 @@
 - [5 Build Steps](#5-build-steps)
   - [5.1 Windows Version](#51-windows-version)
   - [5.2 Linux Version](#52-linux-version)
-  - [5.3 MacOS Sonoma 14.x Version(x64 version)](#53-macos-sonoma-14x-versionx64-version)
-  - [5.4 MacOS Sonoma 14.x Version(arm64 version)](#54-macos-sonoma-14x-versionarm64-version)
+  - [5.3 macOS (Intel)](#53-macos-intel)
+  - [5.4 macOS (Apple Silicon)](#54-macos-apple-silicon)
 - [6 Release Notes](#6-release-notes)
 - [7 Known issue](#7-known-issue)
 
@@ -109,174 +123,145 @@ Welcome to BCU (Board Remote Control Utilities).
 
 BCU is a software specially designed to control boards/platforms that support remote control. It provides functions such as on/off key operation, board reset, setting boot mode, controlling GPIO, and power measurement through the debug cable.
 
-This software supports three versions of Windows, Linux and macOS, and the usages are similar.
+BCU runs on Windows, Linux, and macOS. Available functions depend on the selected [board profile](#3-supported-platforms).
 
 - Remote Control function:
-  ```text
-  $ sudo ./bcu reset sd [-board=xxx]
-  version bcu_1.0.158-0-gdb0a8e5
-  Auto recognized the board: imx8dxlevk
-  set reset high successfully
-  set onoff high successfully
-  set ft_reset high successfully
-  ENABLE remote control
-  set sd_pwr high successfully
-  set sd_wp high successfully
-  set sd_cd high successfully
-  set boot mode successfully
-  set bootmode_sel low successfully
-  Set ALL sense resistances to smaller ones
-  rebooting...
-  reset successfully
-  done
+  ```sh
+  ./bcu reset sd -board=imx8dxlevk
   ```
 - Power measurement function:
 
-  `$ sudo ./bcu monitor -hz=1 [-board=xxx]`
+  `./bcu monitor -hz=1 -board=imx8dxlevk`
 
   ![BCU power measurement display](images/power-measurement.png)
 
 This document contains important information about the BCU software, including software features and their usages, known issues, and limitations on use.
 
-Source code and more information are available at [Github](https://github.com/NXPmicro/bcu).
+Source code and more information are available in the [BCU GitHub repository](https://github.com/nxp-imx/bcu).
 
 ### 1.1 Running environment
 
-- Windows 10, 64bit
-  - Need install [FTDI Driver](https://www.ftdichip.com/Drivers/D2XX.htm) for Windows.
-  - Early Windows version(below 1.2.0) need install [vs2017 redistribute package](https://go.microsoft.com/fwlink/?LinkId=746572)
-- Ubuntu 16.04, 64bits
-  - Please install BCU from Snap Store, no libs need to be installed.
-    - `$ sudo snap install --devmode bcu-nxp; sudo snap alias bcu-nxp bcu`
-  - If you do not want to run BCU as root in Linux, please follow the steps below to set the rules.
-    - `$ cd /etc/udev/rules.d/`
-    - `$ sudo vim xx-ftdi.rules`
-    - Add the line to this file:
+| **Host** | **1.1.132 release binary** | **Requirements** |
+| --- | --- | --- |
+| Windows 10/11, x64 | `bcu.exe` | Install the x64 [FTDI D2XX driver](https://ftdichip.com/drivers/d2xx-drivers/). |
+| Windows 11, ARM64 | `bcu_windows_arm64.exe` | Install the ARM64 FTDI D2XX driver, which provides `ftd2xx.dll`. |
+| Linux, x86-64 or ARM64 | `bcu` or `bcu_ubuntu_arm64`, respectively | Both are built on Ubuntu 20.04. Install the runtime libraries below. |
+| macOS, Apple Silicon | `bcu_mac` | The published binary targets macOS 26.0 or later and uses ARM64 Homebrew libraries in `/opt/homebrew`. Run `brew install libftdi libusb libyaml` and `chmod +x bcu_mac`. For Intel Macs or older macOS, [build locally](#5-build-steps) instead. |
 
-  ```text
-  SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6011", GROUP="dialout", MODE="0660"
-  ```
-- Save the file
-- Re-plug the debug wire
+**Linux release binaries**
 
-<!-- -->
+```sh
+sudo apt-get install libftdi1-2 libusb-1.0-0 libyaml-0-2
+chmod +x bcu
+./bcu version
+```
 
-- Ubuntu 18.04 or above, 64bits
-  - Need install libftdi, libyaml-dev and openssl
-    - `$ sudo apt-get install libftdi1-2 libyaml-dev openssl lsb_release libssl-dev libconfuse-dev`
-  - If you do not want to run BCU as root in Linux, please follow the steps below to set the rules.
-    - `$ cd /etc/udev/rules.d/`
-    - `$ sudo vim xx-ftdi.rules`
-    - Add the line to this file:
+On ARM64, use `bcu_ubuntu_arm64` in place of `bcu`. For non-root USB access, have an administrator install the [FTDI udev rule from `master`](https://github.com/nxp-imx/bcu/blob/master/snap/local/udev/70-bcu-nxp-ftdi.rules) in `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and reconnect the FTDI device. The rule grants access to the active local seat and to members of `dialout`. For SSH or headless use, if needed, run `sudo usermod -aG dialout "$USER"` and log out and back in.
 
-  ```text
-  SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6011", GROUP="dialout", MODE="0660"
-  ```
-- Save the file
-- Re-plug the debug wire
+**Linux Snap**
 
-<!-- -->
+Use a host with `snapd`. The Snap recipe at `bcu_1.1.132` uses `core20`, while the recipe on `master` uses `core24`. The Snap Store package may differ from the GitHub release version; check `bcu-nxp version` after installation.
 
-- macOS 14.x Sonoma or above, x64
-  - Need install Homebrew firstly
-    - `$ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-  - Then install other libs by Homebrew
-    - `$ brew install libftdi libyaml`
-  - The binary is only tested under macOS 14.0. It may work in the previous version of macOS.
-- macOS 14.x Sonoma or above, arm64
-  - Apple Silicon can run x64 binary with Rosetta 2, but all libs should be installed to the path which is same as x64.
-    - `$ arch -x86_64 $SHELL`
-    - `$ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-  - Install other libs by Homebrew to default path(`/usr/local/Cellar`)
-    - `$ brew install libftdi libyaml`
+```sh
+sudo snap install bcu-nxp
+sudo snap connect bcu-nxp:raw-usb
+sudo snap run bcu-nxp lsftdi
+```
+
+Connect `raw-usb` only if it is not already connected. A strict install does not install host udev rules; use `sudo snap run bcu-nxp` for USB access or install the rule above for non-root use.
+
+On Ubuntu with AppArmor, `sudo snap install --devmode bcu-nxp` opts out of strict confinement. Snap builds with the FTDI provisioning hook from `master` install the rule automatically in devmode. For packages without that hook, install the rule manually as described above. After the rule grants access, run `bcu-nxp` without an alias. For an existing devmode install, use `sudo snap refresh bcu-nxp --devmode`. Reconnect the device if permissions have not yet updated.
 
 ### 1.2 License
 
-BCU is licensed under the BSD license. See LICENSE.
+BCU is licensed under the BSD 3-Clause license. See [LICENSE](https://github.com/nxp-imx/bcu/blob/bcu_1.1.132/LICENSE).
 
 ## 2 Usage Examples
 
 ### 2.1 Typical Usage
 
-`$ sudo ./bcu command [-options]`
+`./bcu COMMAND [OPTIONS]`
 
-1.  Connect the computer and the board through the debug cable;
-2.  Power on the board;
-3.  Check the ID of the board. When connecting multiple boards to the same computer, you need to add “-id=\[your board id\]” after the command to specify the board needed controlled. If only one board is connected, this option is not needed;
-    ```text
-    $ sudo ./bcu lsftdi
-    version 1.0.117-1-g92abee9
-    number of boards connected through FTDI device found: 1
-    board[0] location_id=[your board id]
-    done
-    ```
-4.  Check supported boards;
-    ```text
-    $ sudo ./bcu lsboard
-    ```
-5.  Check supported GPIO of the board;
-    ```text
-    $ sudo ./bcu lsgpio -board=imx8dxlevk
-    ```
-6.  Check the boot modes supported by the board;
-    ```text
-    $ sudo ./bcu lsbootmode -board=imx8dxlevk
-    ```
-7.  Reset the board and boot to the selected boot mode;
-    ```text
-    $ sudo ./bcu reset [BOOTMODE_NAME] -board=imx8dxlevk [-hold=]
-    ```
-8.  Using the power measurement function;
+Use the executable for your host from [Section 1.1](#11-running-environment). The examples use `./bcu` with USB access already configured. On Windows, use `.\bcu.exe` or `.\bcu_windows_arm64.exe`; for Snap, use `bcu-nxp`. Square brackets in command syntax indicate optional arguments and are not typed.
 
-    `$ sudo ./bcu monitor -board=imx8dxlevk`
-
-    When measuring power, you can use the \[-dump=xxx\] option to output data to a "xxx.csv" file with a specified file name at the same time.
-
-9.  Set the boot mode;
+1.  Connect the host to the board through the FTDI debug USB cable.
+2.  Power on the board.
+3.  Run `lsftdi` and copy the target's `location_id` into `-id=ID` when multiple boards are connected. This is not the FTDI serial number.
     ```text
-    $ sudo ./bcu set_boot_mode emmc -board=imx8dxlevk
+    ./bcu lsftdi
     ```
-10. Set a GPIO to low for 3 seconds;
+4.  Find the board's `-board=` value.
     ```text
-    $ sudo ./bcu set_gpio onoff 0 -hold=3000 -board=imx8dxlevk
+    ./bcu lsboard
     ```
-11. Get a GPIO level state;
+5.  List the board's GPIO names.
+    ```text
+    ./bcu lsgpio -board=imx8dxlevk
+    ```
+6.  List the available boot modes.
+    ```text
+    ./bcu lsbootmode -board=imx8dxlevk
+    ```
+7.  Reset the board and boot from SD.
+    ```text
+    ./bcu reset sd -board=imx8dxlevk
+    ```
+8.  Monitor power and save a CSV file.
+    ```text
+    ./bcu monitor -board=imx8dxlevk -dump=power.csv
+    ```
+9.  Set the boot mode without resetting the board.
+    ```text
+    ./bcu set_boot_mode emmc -board=imx8dxlevk
+    ```
+10. Drive the ON/OFF GPIO low, then wait 3 seconds before the command exits. Use `onoff` if you want to press and release the button.
+    ```text
+    ./bcu set_gpio onoff 0 -hold=3000 -board=imx8dxlevk
+    ```
+11. Read a GPIO level.
 
-    `$ sudo ./bcu get_level pmic_stby -board=imx8dxlevk`
+    `./bcu get_level pmic_stby -board=imx8dxlevk`
 
 ### 2.2 List of available commands & their functions
 
 | **Commands** | **Descriptions** |
 | --- | --- |
-| `reset [BOOTMODE_NAME]`<br>`[-boothex=]`<br>`[-bootbin=]`<br>`[-hold=]`<br>`[-board=] [-id=]`<br>`[-auto] [-keep]` | reset the board, this command will `init` board firstly. `[-hold=]` means the time (unit: ms) to hold reset pin low level.<br>**NOTE:**<br>*When BCU exits, it will de-assert remote_en pad by default. So the most of BCU settings will not take effect. If you want to keep the BCU settings after BCU exited, please add `[-keep]` option.*<br>*At the same time, please note that after BCU exits, the second serial port of the FTDI chip will also be restored. During use, please pay attention to the possible changes in serial port numbers.* |
-| `onoff [-hold=]`<br>`[-board=] [-id=]`<br>`[-auto] [-keep]` | Simulate pressing the ON/OFF button once for `[-hold=]` time (unit: ms)<br>**NOTE:**<br>*When BCU exits, it will de-assert remote_en pad by default. So the most of BCU settings will not take effect. If you want to keep the BCU settings after BCU exited, please add `[-keep]` option.*<br>*At the same time, please note that after BCU exits, the second serial port of the FTDI chip will also be restored. During use, please pay attention to the possible changes in serial port numbers.* |
-| `init [BOOTMODE_NAME]`<br>`[-boothex=]`<br>`[-bootbin=]`<br>`[-board=] [-id=]`<br>`[-auto]` | enable the remote control with a boot mode |
-| `deinit [BOOTMODE_NAME]`<br>`[-board=] [-id=]`<br>`[-auto]` | disable the remote control |
-| `monitor`<br>`[-board=] [-id=]`<br>`[-auto]`<br>`[-dump/-dump=]`<br>`[-stats] [-pmt]`<br>`[-nodisplay]`<br>`[-hz=] [-rms]`<br>`[-hwfilter]`<br>`[-unipolar]`<br>`[-temp]` | switch into a tui windows that monitors voltage, current and power consumption inside the board |
-| `server`<br>`[-board=] [-id=]`<br>`[-auto]`<br>`[-hwfilter]`<br>`[-unipolar]` | Set up a TCP server to respond to the "request data" and "quit" requests from the clients connected to 0.0.0.0:65432. |
-| `eeprom`<br>`[-board=] [-id=]`<br>`[-auto]`<br>`[-w][-r][-erase]`<br>`[-brev=][-srev=]` | EEPROM read and program.<br>If use \[-w\] to program EEPROM, \[-board=\] is needed. |
-| `temp`<br>`[-board=] [-id=]`<br>`[-auto]` | Get temperature of the SoC from sensor. |
-| `get_level`<br>`[GPIO_NAME]`<br>`[-board=] [-id=]`<br>`[-auto]` | get level state of pin GPIO_NAME, support FTDI’s GPIOs and i2c expansion’s pins. |
-| `set_gpio [GPIO_NAME][1/0]`<br>`[-board=] [-id=]`<br>`[-auto]` | set pin GPIO_NAME to be high(1) or low(0) |
-| `set_boot_mode [BOOTMODE_NAME]`<br>`[-boothex=]`<br>`[-bootbin=]`<br>`[-board=] [-id=]`<br>`[-auto]` | set BOOTMODE_NAME as boot mode |
-| `get_boot_mode`<br>`[-board=] [-id=]` | read the BOOTMODE_NAME set by BCU |
-| `lsftdi [-auto]` | show the list of connected boards and the their location IDs |
-| `lsboard` | list all supported board models |
-| `lsbootmode`<br>`[-board=][-auto]` | show a list of available boot mode of a board |
-| `lsgpio [-board=]`<br>`[-auto]` | show a list of available GPIO pins of a board |
-| `version` | show version number |
-| `help` | show list of available commands and their functions, as well as options |
+| `reset [BOOTMODE_NAME]`<br>`[-boothex=] [-bootbin=]`<br>`[-delay=] [-hold=] [-keep]` | Initialize remote control and reset the board using the selected boot mode. |
+| `onoff [-hold=] [-keep]` | Simulate pressing and releasing ON/OFF. The default press is 500 ms. |
+| `init [BOOTMODE_NAME]`<br>`[-boothex=] [-bootbin=]` | Enable remote control and configure the boot mode without resetting. On boards that expose a boot mode during initialization, BCU tries `sd` if no mode is supplied; specify a valid mode explicitly. |
+| `deinit` | Disable BCU remote control. |
+| `monitor`<br>`[-dump] [-dump=] [-stats] [-pmt]`<br>`[-nodisplay] [-hz=] [-rms]`<br>`[-hwfilter] [-unipolar] [-temp] [-autoranging]` | Monitor rail voltage, current, and power, with optional CSV output. |
+| `server [-hwfilter] [-unipolar]` | Serve power readings over TCP. See [server usage](#461-server-function). |
+| `eeprom`<br>`[-w] [-r] [-erase] [-wsn=] [-w_ftdi_sn=]`<br>`[-brev=] [-srev=] [-sn=]` | Read or program board-identification EEPROM data. Specify the board profile for `-w`. |
+| `temp` | Read the SoC temperature in °C on boards with a mapped sensor. |
+| `ptc_set_target [-ptc_temp=] [-ptc_onoff=] [-ptc_sensor=]` | Set the BCUsd-PTC target temperature, enable state, or feedback sensor. |
+| `ptc_set_curr_temp -ptc_temp=DEGREES` | Supply the current temperature to the PTC when the selected feedback source is `0`. |
+| `ptc_get_temp` | Read the PTC temperature. |
+| `ptc_get_is_stable` | Check whether the PTC temperature is stable. |
+| `ptc_get_is_enable` | Check whether the PTC is enabled. |
+| `get_level GPIO_NAME` | Read the level of a mapped FTDI or I²C expander GPIO. |
+| `set_gpio GPIO_NAME STATE`<br>`[-delay=] [-hold=]` | Drive a GPIO high or low, or toggle it. |
+| `set_boot_mode BOOTMODE_NAME`<br>`[-boothex=] [-bootbin=] [-cfg_addr=]` | Select a supported boot mode without resetting the board. On S32N79-RDB this writes the RCON EEPROM. |
+| `get_boot_mode` | Read BCU's boot setting from the boot GPIOs or RCON EEPROM, depending on the board. |
+| `lsftdi [-auto]` | List connected FTDI devices with their location IDs, serial numbers, and product descriptions. `-auto` probes board EEPROMs instead. |
+| `lsboard` | List supported board profile names. |
+| `lsbootmode` | List boot mode names for a selected board profile. |
+| `lsgpio` | List GPIO names for a selected board profile. |
+| `version` | Print the BCU version. |
+| `help`, `-h` | Show available commands and options. |
+| `conf_path`, `-cp` | Print the path of the active YAML configuration file. |
+
+**NOTE:** `reset` and `onoff` disable remote control when they finish unless `-keep` is supplied. When BCU releases an FTDI channel, the serial port can reappear with a different port number. On S32N79-RDB, writing a boot mode to RCON EEPROM persists across resets; `-keep` is not needed to preserve that EEPROM data.
 
 ### 2.3 General options for all commands
 
 | **Options** | **Descriptions** |
 | --- | --- |
-| `[-board=MODEL]` | Set the board model, list of available models is shown in `lsboards` command |
-| `[-id=ID]` | Select the target board with location id(when there are multiple boards), the location id can be viewed by using command `lsftdi` |
-| `[-auto]` | Find the board on the host automatically. This function need EEPROM support. Please check [Section 2.5](#25-eeprom--multi-boards-usage) for more details. |
-| `[BOOTMODE_NAME]` | Setting boot mode as the booting method. If the option<br>`[BOOTMODE_NAME]` is not provided, the board will boot from the Boot Switch on the board. |
-| `[-boothex=]` | Setting boot mode with the hex value. In case the `BOOTMODE_NAME` does not include all boot modes.<br>For example:<br>`$ sudo ./bcu reset -boothex=0x1A -board=xxx`<br>`$ sudo ./bcu reset -boothex=1A -board=xxx` |
-| `[-bootbin=]` | Setting boot mode with the binary value. In case the `BOOTMODE_NAME` does not include all boot modes.<br>For example:<br>`$ sudo ./bcu reset -bootbin=1001 -board=xxx` |
+| `-board=MODEL` | Select the board profile. Use `lsboard` for valid names. Board-specific commands need a profile supplied explicitly or detected with `-auto`. |
+| `-id=ID` | Select the target USB location. Copy `location_id` from `lsftdi`; use this when more than one board is connected. |
+| `-auto` | Identify a board with programmed EEPROM data. Use `-auto -id=ID` to probe only the selected location. See [Section 2.5](#25-eeprom--multi-boards-usage). |
+| `BOOTMODE_NAME` | Select a boot mode from `lsbootmode -board=MODEL`. With `reset` and no mode selected, GPIO-boot boards use their physical boot switches; S32N79-RDB uses its existing RCON EEPROM contents. |
+| `-boothex=VALUE`, `-bootbin=VALUE` | Supply a raw boot mode value on boards that do not need a separate boot configuration. For example, `reset -board=imx8dxlevk -boothex=0x03` or `reset -board=imx8dxlevk -bootbin=0011` selects SD. For i.MX8ULP EVK boards and S32N79-RDB, use the named modes. |
 
 ### 2.4 Options for specific command
 
@@ -284,37 +269,38 @@ BCU is licensed under the BSD license. See LICENSE.
 
 | **Options** | **Descriptions** |
 | --- | --- |
-| `[-delay=DURATION]` | Reset after DURATION ms |
-| `[-hold=]` | Time (unit: ms) to hold reset pin low level. |
+| `-delay=MS` | Wait before asserting reset. |
+| `-hold=MS` | Time to hold reset asserted. If omitted, use the board profile's default. |
+| `-keep` | Leave BCU remote control enabled when `reset` or `onoff` finishes. Run `deinit` when finished. |
 
 - `monitor` command
 
 | **Options** | **Descriptions** |
 | --- | --- |
-| `[-dump]` | Dump data into “monitor_recode.csv” file, which can be imported to excel. |
-| `[-dump=FILENAME]` | Dump data into a “FILENAME.csv” file, which can be imported to excel. |
-| `[-stats]` | Dump statistical data(include AVG/MAX/MIN) for each rails’ current and voltage value in the end of the csv file. |
-| `[-pmt]` | Dump the csv file’s format aligns with the PMT tool. So the csv file can be imported to the PMT. |
-| `[-nodisplay]` | Will not show data value in real time, just dump data to file in the background. This will help to improve sample speed.<br>It will auto select -dump option. |
-| `[-hz=]` | Unit: Hz, support float number.<br>It can change the display refresh frequency on terminal. Low refresh frequency will help to improve sample speed on Windows.<br>usage:<br><ul><li>Windows: `> .\bcu.exe monitor [-board=xxx] -hz=”0.5”`</li><li>Linux: `$ sudo ./bcu monitor [-board=xxx] -hz=0.5`</li></ul> |
-| `[-rms]` | Show Root-Mean-Square instead of normal Average of all Current and Power data. |
-| `[-hwfilter]` | 8x Hardware Filter<br>Voltage and current values will be read from avg register which contain a rolling average of the eight most recent VBUS/VSENSE results. |
-| `[-unipolar]` | Change the current measurement range from (-100mA~100mA) to (0mA~100mA).<br>**NOTE:** The PAC's bipolar mode enabled by default can report negatives values. This feature allows better precision in low power modes because it can sense signal's noise or capacitor's charge/discharge for example. However, users can switch in unipolar mode by using this option. |
-| `[-temp]` | Show the temperature of SoC. If \[-dump\] is set as well, the temperature data will be dump in the last column of the csv file. |
-| `HOT-KEYs` | Please refer to [Section 4.2](#42-hot-keys-support). |
+| `-dump` | Write sample data to `monitor_record.csv`. |
+| `-dump=FILENAME` | Write to a specified file. BCU appends `.csv` if the filename does not already end in `.csv`. |
+| `-stats` | On a normal stop with `Ctrl+C` or `SIGINT`, add AVG/MAX/MIN for voltage, current, and power groups to the standard CSV. Not used with `-pmt`. |
+| `-pmt` | Use PMT-compatible columns when dumping. Combine with `-dump` or `-dump=FILENAME`. |
+| `-nodisplay` | Disable the live table and enable CSV output. It does not background the process by itself. |
+| `-hz=RATE` | Limit terminal refresh to a positive rate in Hz (for example, `-hz=0.5`); this does not set the sampling rate. |
+| `-rms` | Show RMS instead of the arithmetic average for current and power. |
+| `-hwfilter` | Read PAC193x voltage and sense-voltage values from the hardware rolling-average registers. |
+| `-unipolar` | Use the PAC's nonnegative current measurement mode instead of the default bipolar mode. The full-scale current depends on the rail's sense resistor. |
+| `-temp` | Show SoC temperature on boards with a sensor; add it as the last CSV column when dumping. |
+| `-autoranging` | Automatically switch configured sense resistors when the live monitor table is refreshed. Not effective with `-nodisplay`. |
+| Hotkeys | See [Section 4.2](#42-hot-keys-support). |
 
 - `eeprom` command
 
 | **Options** | **Descriptions** |
 | --- | --- |
-| `[-board=]` | It must be provided when use \[-w\] to write an empty eeprom. Because BCU cannot recognize the board automatically when eeprom is empty. |
-| `[-w]` | Write a default value to eeprom.<br>MUST provide \[-board=\]!<br>\[-brev=\] \[-srev=\] \[-sn=\] is optional. |
-| `[-r]` | Read eeprom value and print all info. |
-| `[-erase]` | Empty an eeprom on the board. |
-| `[-brev=]` | Use with \[-w\]. Change the default Board Revision in the default templet. Example: -brev=A0 |
-| `[-srev=]` | Use with \[-w\]. Change the default SoC Revision in the default templet. Example: -srev=A0 |
-| `[-sn=]` | Use with \[-w\]. Change the default BOARD SN in the default templet. Example: -sn=123 |
-| `[-wsn=]` | Use without \[-w\]. Change the default BOARD SN in the default templet. Example: bcu eeprom -wsn=123 |
+| `-w` | Write defaults for the selected `-board=MODEL`. Optional overrides: `-brev=`, `-srev=`, `-sn=`. |
+| `-r` | Print the board EEPROM fields. |
+| `-erase` | Erase the board EEPROM. Check the target `-id=` before erasing. |
+| `-brev=REV`, `-srev=REV` | With `-w`, override board revision or SoC revision (for example, `-brev=A0`). Use the revision of the actual hardware. |
+| `-sn=NUMBER` | With `-w`, set the board's decimal serial number (for example, `-sn=123`). |
+| `-wsn=NUMBER` | Update the board serial number in an already programmed EEPROM. Use instead of `-w`. |
+| `-w_ftdi_sn=HEX` | Update the FTDI USB serial number on a board with a programmed FTDI EEPROM. Use one to six hexadecimal characters without `0x`. Unplug and reconnect USB to see the new serial in `lsftdi`. |
 
 - `get_level` command
 
@@ -327,21 +313,23 @@ BCU is licensed under the BSD license. See LICENSE.
 | **Options** | **Descriptions** |
 | --- | --- |
 | `[-delay=DURATION]` | Set after DURATION ms |
-| `[-hold=DURATION]` | Hold the output state for DURATION ms |
+| `[-hold=DURATION]` | Wait DURATION ms after setting the output. This option does not restore the previous level. |
 | `[GPIO_NAME]` | Specify which GPIO pin should be set, list of available GPIO can be found using `lsgpio` command |
-| `[0]` | Set the pin output low |
-| `[1]` | Set the pin output high |
+| `0`, `low` | Set the pin output low. |
+| `1`, `high` | Set the pin output high. |
+| `-toggle` | Invert the pin's output state. |
 
 - `set_boot_mode` command
 
 | **Options** | **Descriptions** |
 | --- | --- |
-| `[BOOTMODE_NAME]` | Booting from emmc device |
-| `[-boothex=]`<br>`[-bootbin=]` | Please refer to [Section 2.3](#23-general-options-for-all-commands). |
+| `BOOTMODE_NAME` | Select the named boot mode without resetting. Use `reset MODE` to also reset, or `init MODE` to enable remote control on a GPIO-boot board. |
+| `-boothex=VALUE`, `-bootbin=VALUE` | See [Section 2.3](#23-general-options-for-all-commands). |
+| `-cfg_addr=0xNN` | Override the RCON EEPROM write start address on [S32N79-RDB](#311-s32n79-rdb). Not a GPIO boot option. |
 
 ### 2.5 EEPROM & Multi-boards usage
 
-NOTE: 8MPLUSLPD4-CPU board does NOT support EEPROM.
+The 8MPLUSLPD4-CPU profile (`imx8mpevk`) does not support EEPROM identification. Board-identification EEPROM can be an I²C or FTDI EEPROM, depending on the profile. It is separate from the S32N79-RDB RCON boot EEPROM.
 
 *Table: Board Configuration Data* shows all the useful information about the board stored in the EEPROM (just using imx8mpevkpwra0 as an example).
 
@@ -411,173 +399,139 @@ When using the board for the first time, the user may need to manually write inf
 
 #### 2.5.1 The EEPROM checking sequence
 
-All boards supports EEPROM will be check content in EEPROM when use commands which need board information.
+For hardware operations on a board with identification EEPROM, BCU checks the stored board ID and revision against the selected profile. It skips this check for `eeprom`, `lsbootmode`, `lsgpio`, `lsftdi`, `lsboard`, `version`, `help`, and `conf_path`. Explicit `-auto` probing still reads the EEPROM to select a profile. Use `-board=` on boards without identification EEPROM, such as `imx8mpevk`, `imx8mpddr4`, and `imx8dxl_ddr3_evk`.
 
-These boards will not be checked EEPROM content.
-
-- imx8dxl_ddr3_evk
-- imx8mpevk
-- imx8mpddr3l
-- imx8mpddr4
-
-These commands will not check EEPROM content.
-
-- eeprom
-- lsbootmode
-- lsgpio
-- lsftdi
-- lsboard
-- version
-- help
-
-If the used board and command are not listed above, the BCU will automatically read the content in EEPROM. In the following situations, an error will be reported.
-
-1.  If the EEPROM content is empty, BCU will make a warning.
+1.  If the EEPROM cannot be read or is unprogrammed, BCU may warn. Confirm the correct model and USB location before writing board data.
 
 ![Warning when EEPROM programming is required](images/eeprom-warning.png)
 
-2.  If the board revision in EEPROM does not match with the board information user provided, BCU will stop.
+2.  If the stored revision does not match the selected profile, BCU stops. Use the profile matching the hardware; only rewrite identification data when it is incorrect or the hardware has been reworked.
 
 ![Warning when EEPROM board information does not match](images/eeprom-mismatch.png)
 
 #### 2.5.2 Flash board configuration into EEPROM
 
-All EEPEOMs on the boards should be programmed before sending to users. If it is not programmed, please use this command to program the EEPROM.
+Program identification data only on supported boards, after confirming the model and revision. This example writes the `imx8mpevkpwra0` template with SoC revision A2 and board serial number 123:
 
-`$ ./bcu eeprom -w -board=imx8mpevkpwra0 -brev=A0 -srev=A2 -sn=123`
+`./bcu eeprom -w -board=imx8mpevkpwra0 -brev=A0 -srev=A2 -sn=123`
 
 > **NOTE:**<br>*If you are using the Windows version of BCU, please unplug and re-plug the serial cable after flashing the EEPROM when you can see the 93LC56/66 chip connected to FT4232 on the board.*
 >
 > *Otherwise, Windows will not be able to correctly recognize and open the FTDI chip after the serial number has been changed.*
 
-Option `[-board=]` is used to set the BOARD_ID parameter. It must be set to “`imx8mpevkpwra0`” for the 8MPLUSLPD4-PWR board (mandatory).
+Use the profile that matches the actual board, such as `imx8mpevkpwra0` or `imx8mpevkpwra1` for the corresponding 8MPLUSLPD4-PWR revision. If multiple boards are connected, add the target's `-id=ID`. If `-brev=`, `-srev=`, or `-sn=` is omitted, BCU uses that field's profile default. Supply revisions as an uppercase letter and digit, and the board serial number as a decimal integer from 1 to 65535.
 
-If use the `[-brev=]` option(Range: A0~A9, B0~B9,…, N0~N9, O0~O9), the revision information of the Board will be modified. If this option is not used, the default Board revision will be used. Please use capital letters.
-
-If use the `[-srev=]` option(Range: A0~A9, B0~B9,…, N0~N9, O0~O9), the revision information of the SoC will be modified. If this option is not used, the default SoC revision will be used. Please use capital letters.
-
-If use the `[-sn=]` option(Range: 1~65535), the Board Serial Number will be modified. If this option is not used, it will be set to 1.
-
-If the options `[-brev=] [-srev=]` and `[-sn=]` are all not used, the EEPROM will be programmed with the default values.
+Use `-wsn=` to change only the board serial number, or `-w_ftdi_sn=` to change the FTDI USB serial number on a profile with FTDI EEPROM support. These are separate fields; see [EEPROM command options](#24-options-for-specific-command).
 
 ![Writing board information to EEPROM](images/eeprom-write.png)
 
 #### 2.5.3 Read EEPROM content
 
-If the eeprom on the board has been flashed, please use this command to read manually.
+Read the board's identification fields using either an explicit profile or `-auto` for an already programmed board:
 
-`$ ./bcu eeprom -r`
+```sh
+./bcu eeprom -r -board=imx8mpevkpwra0
+./bcu eeprom -r -auto
+```
 
 ![Reading board information from EEPROM](images/eeprom-read.png)
 
 #### 2.5.4 Find the board on the host automatically by reading EEPROM
 
-If the eeprom has been programmed by BCU or PMT, then, BCU can recognize it by reading its eeprom by using option `[-auto]`.
+`-auto` identifies boards whose EEPROM has been programmed with BCU-compatible data. `-auto -id=ID` probes one USB location; `-auto -board=MODEL` can search connected boards for a single matching profile. If multiple boards share the same model, use `-id=ID` to disambiguate. To skip auto-detection, supply `-board=MODEL -id=ID` explicitly.
 
-If there are more than one boards plugged in your host, you can use `[-id=]` or `[-board=]` to operate the specific board.
-
-In short, if the provided `[-board=]` or `[-id=]` information can uniquely locate a board, the BCU can directly use this command to find the corresponding board and operate it.
-
-**NOTE: If other boards are also connected to the same host, `[-auto]` may break theirs ttyUSB connection.**
+**NOTE:** EEPROM probing with `-auto` can temporarily interrupt other FTDI serial connections. Prefer explicit selection on a host with multiple boards or active serial sessions.
 
 #### 2.5.5 How to get the value of `[-id=]`
 
-There are two methods to get the board id.
+Use `./bcu lsftdi` first. Copy the `location_id` value, not `serial_no` or the EEPROM `BOARD_ID`. Linux location IDs describe the USB port path (for example, `1-1`); Windows reports hexadecimal location IDs. Re-run `lsftdi` after moving a cable to another USB port.
 
-<ins>Method 1:</ins>
+For example, to reset the board at `1-1`:
 
-Using this command with option -auto:
+```sh
+./bcu reset sd -board=imx8mpevk -id=1-1
+```
 
-`$ sudo ./bcu lsftdi -auto`
-
-This method has three limitations:
-
-1.  The board must support EEPROM
-2.  The EEPROM on the board that you want to use must be programmed.
-3.  If other boards are also connected to the same host, `[-auto]` may break theirs ttyUSB connection.
-
-If meet the limitations, Method 2 can be used.
-
-<ins>Method 2:</ins>
-
-Get the id number:
-
-`$ sudo ./bcu lsftdi`
-
-Get the board id here:
-
-`board[0] location_id=1-1`
-
-If want to reset `id=1-1` board
-
-`$ sudo ./bcu reset [BOOTMODE_NAME] [-board=imx8mpevk] -id=1-1`
+Use `./bcu lsftdi -auto` when you also need to identify board models by their programmed EEPROMs. See the probing limitation above.
 
 ### 2.6 Power measurement and dump in the background on Linux host
 
-Some tests need run BCU monitor and dump functions in the background. Please follow this steps to do the background test.
+With non-root USB access configured, start a background capture and record its process ID. Add `-id=ID` when more than one board is connected.
 
-1.  Please download the latest BCU ( at least 1.0.246 ).
-2.  Use this command to trigger the BCU power dump:
-    ```text
-    $ sudo ./bcu monitor -board=xxx -id=yyy -dump=zzz
-    -nodisplay > /dev/null &
-    ```
-3.  Use this command to terminate the BCU in the background:
+```sh
+./bcu monitor -board=imx8dxlevk -dump=power.csv -nodisplay -stats > bcu-monitor.log 2>&1 &
+bcu_pid=$!
+```
 
-`$ sudo kill -2 BCU_PID`
+Stop it from the same shell with `SIGINT` so BCU can close the CSV and write the statistics footer:
+
+```sh
+kill -INT "$bcu_pid"
+wait "$bcu_pid"
+```
 
 ### 2.7 OpenOCD remote debug usage
 
-For now, we have two platforms support OpenOCD: imx8mp and imx8dxl.
+BCU can enable the remote JTAG path on i.MX8MP and i.MX8DXL EVK setups. The following example is for `imx8mpevk`.
 
-Take imx8mp as an example to illustrate the use of OpenOCD.
+1.  Install [OpenOCD](https://openocd.org/pages/getting-openocd.html) with the FTDI adapter driver. Use its i.MX8MP EVK [interface configuration](https://github.com/openocd-org/openocd/blob/master/tcl/interface/ftdi/imx8mp-evk.cfg) and [board configuration](https://github.com/openocd-org/openocd/blob/master/tcl/board/imx8mp-evk.cfg).
+2.  Connect the FTDI debug USB cable. Enable remote control and keep it enabled after the reset:
+    ```sh
+    ./bcu reset sd -board=imx8mpevk -keep
+    ```
+3.  Start OpenOCD, then connect a local debugger. The OpenOCD build must contain the i.MX8MP EVK scripts in its script search path.
+    ```sh
+    openocd -f interface/ftdi/imx8mp-evk.cfg -f board/imx8mp-evk.cfg
+    ```
+4.  When finished, stop OpenOCD and run `./bcu deinit -board=imx8mpevk` to release remote control.
 
-1.  Install openocd.
+### 2.8 BCUsd-PTC temperature control
 
-You can get the latest binary packages or source code from here: <http://openocd.org/getting-openocd/>
+The `ptc_*` commands require a connected BCUsd-PTC controller and a board profile with a `ptc` mapping: `imx95evk19`, `imx943evk19b1`, `nxp_custom_revB`, or `val_board_12`. This is separate from the board's SoC reading from `temp`.
 
-Or you can build and install openocd from Github repo on Linux method:
+| **Option** | **Use** |
+| --- | --- |
+| `-ptc_temp=DEGREES` | Use an integer in °C. With `ptc_set_target`, this sets the target. With `ptc_set_curr_temp`, it supplies the feedback temperature. |
+| `-ptc_sensor=INDEX` | Select the feedback source with `ptc_set_target`. Use `0` for externally supplied feedback; other indices depend on the controller. |
+| `-ptc_onoff=0` or `-ptc_onoff=1` | Disable or enable control with `ptc_set_target`. Check the target and feedback source before enabling. |
 
-- \$ git clone https://github.com/ntfreak/openocd.git
-- \$ cd openocd
-- \$ ./bootstrap
-- \$ ./configure --enable-openjtag_ftdi
-- \$ make && sudo make install
+For example, read controller status without changing its settings:
 
-2.  Get the config files of imx8mp
-    - https://github.com/ntfreak/openocd/blob/master/tcl/board/imx8mp-evk.cfg
-    - https://github.com/ntfreak/openocd/blob/master/tcl/interface/ftdi/imx8mp-evk.cfg
-3.  Plug-in the UART debug cable
-4.  Run bcu reset command to enable the JTAG Remote Control function
-    - \$ sudo bcu reset emmc/sd/… -board=imx8mpevk
-5.  Run openocd service
-    - \$ openocd -f tcl/interface/ftdi/imx8mp-evk.cfg -f tcl/board/imx8mp-evk.cfg
-6.  Start telnet or gdb to debug
-    - \$ telnet 127.0.0.1 4444
+```sh
+./bcu ptc_get_temp -board=imx95evk19
+./bcu ptc_get_is_stable -board=imx95evk19
+./bcu ptc_get_is_enable -board=imx95evk19
+```
 
 ## 3 Supported Platforms
 
-BCU supports these boards now.
+Use the exact profile name from `bcu lsboard` with `-board=MODEL`. The table lists the profiles in 1.1.132. Use `lsgpio` and `lsbootmode` to check a profile's GPIO and boot mode names. Not every profile supports reset, EEPROM, power, or temperature measurement.
 
-| **\[-board=\] string** | **Board/Platform** |
+| **`-board=` value** | **Board/Platform and capabilities** |
 | --- | --- |
-| imx8mpevk | 8MPLUS-BB with 8MPLUSLPD4-CPU board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>JTAG works with OpenOCD</li></ul><br>Not supported:<br><ul><li>Power measurement;</li><li>Auto detect board;</li><li>I2C EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`-board=imx8mpevk [-id=]` |
-| imx8mpevkpwra0/ imx8mpevkpwra1 | 8MPLUS-BB with 8MPLUSLPD4-PWR board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>I2C EEPROM</li><li>JTAG works with OpenOCD</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board=imx8mpevkpwra1] [-id=]` |
-| imx8mpddr4 | i.MX8MPDDR4 VDB.<br>Supported:<br><ul><li>Power measurement;</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu monitor -board=imx8mpddr4`<br>`[-id=]` |
-| imx8dxlevk/<br>imx8dxlevkc1 | imx8dxlevk with lpddr4 board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>I2C EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board=imx8dxlevk] [-id=]` |
-| imx8dxl_ddr3_evk | imx8dxlevk with ddr3 board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li></ul><br>Not supported:<br><ul><li>Auto detect board;</li><li>I2C EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`-board= imx8dxl_ddr3_evk [-id=]` |
-| imx8dxl_obx | imx8dxl_obx board:<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI EEPROM</li></ul><br>Not supported:<br><ul><li>Auto detect board;</li><li>Power measurement;</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`-board= imx8dxl_ddr3_evk [-id=]` |
-| imx8ulpevk/<br>imx8ulpevkb2/<br>imx8ulpevk9 | imx8ulpevk board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board=imx8ulpevk] [-id=]` |
-| imx8ulpwatchval | imx8ulpwatchval board.<br>Supported:<br><ul><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu monitor`<br>`[-board=imx8ulpevkwatchval] [-id=] [-hz=]` |
-| imx8ulpwatchuwb | imx8ulpwatchuwb board.<br>Supported:<br><ul><li>Power measurement;</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu monitor`<br>`[-board=imx8ulpwatchuwb] [-id=] [-hz=]` |
-| val_board_1 | val_board_1 board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board=val_board_1] [-id=]` |
-| val_board_2 | val_board_2 board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= val_board_2] [-id=]` |
-| val_board_3 | val_board_3 board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= val_board_3] [-id=]` |
-| imx93evk11/<br>imx93evk11b1/<br>imx93wevk | i.MX93 11x11 EVK board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= imx93evk11b1] [-id=]` |
-| imx93evk14 | i.MX93 14x14 EVK board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= imx93evk14] [-id=]` |
-| imx93qsb | i.MX93 QSB board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= imx93qsb] [-id=]` |
-| imx95evk19 | i.MX95 19x19 EVK board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>FTDI GPIO set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= imx95evk19] [-id=]` |
-| imx943evk19a0/<br>imx943evk19b1/<br>imx943obx | i.MX943 19x19 EVK board.<br>Supported:<br><ul><li>Board reset to the boot_mode;</li><li>ON/OFF set;</li><li>Power measurement;</li><li>Auto detect board;</li><li>FTDI EEPROM</li><li>Temperature sensor</li></ul><br>Typical BCU command usage, arguments in \[\] is optional:<br>`$ sudo ./bcu reset [boot_mode]`<br>`[-board= imx943evk19b1] [-id=]` |
+| `imx8mpevk` | 8MPLUS-BB with 8MPLUSLPD4-CPU: reset, ON/OFF, GPIO, and remote JTAG. No power measurement or board-identification EEPROM. |
+| `imx8mpevkpwra0`, `imx8mpevkpwra1` | 8MPLUS-BB with 8MPLUSLPD4-PWR, A0 or A1: adds power measurement and I²C EEPROM for auto-detection. |
+| `imx8mpddr4` | i.MX8MP DDR4 VDB: power measurement. |
+| `imx8dxlevk`, `imx8dxlevkc1` | i.MX8DXL EVK with LPDDR4: reset, ON/OFF, GPIO, power measurement, and I²C EEPROM. |
+| `imx8dxl_ddr3_evk` | i.MX8DXL EVK with DDR3: reset, ON/OFF, GPIO, and power measurement; no identification EEPROM. |
+| `imx8dxl_obx` | i.MX8DXL OrangeBox: boot and GPIO control, with I²C EEPROM support; no power measurement. |
+| `imx8ulpevkb2`, `imx8ulpevk9` | i.MX8ULP EVK variants: boot control, power measurement, FTDI EEPROM, and a temperature sensor on `imx8ulpevk9`. |
+| `imx8ulpwatchval`, `imx8ulpwatchuwb` | i.MX8ULP Watch profiles: power measurement. Only `imx8ulpwatchval` has an identification EEPROM mapping. |
+| `val_board_1`, `val_board_2`, `val_board_3` | Validation boards: named boot modes, power measurement, temperature, and FTDI EEPROM. |
+| `imx93evk11`, `imx93evk11b1`, `imx93wevk` | i.MX93 11x11 EVK or i.MX93W EVK: remote control, power and temperature measurement, and FTDI EEPROM. |
+| `imx93evk14` | i.MX93 14x14 EVK: remote control, power measurement, and FTDI EEPROM. |
+| `imx93qsb` | i.MX93 QSB: boot and GPIO control; no power measurement or identification EEPROM. |
+| `imx91evk11`, `imx91qsb` | i.MX91 11x11 EVK and QSB: remote control, power and temperature measurement, and FTDI EEPROM. |
+| `imx95evk19`, `imx95evk15` | i.MX95 19x19 and 15x15 EVKs: remote control, power and temperature measurement, and FTDI EEPROM. `imx95evk19` also has a PTC mapping. |
+| `imx943evk19a0`, `imx943evk19b1`, `imx943obx` | i.MX943 19x19 EVKs and OrangeBox: remote control, power and temperature measurement, and FTDI EEPROM. `imx943evk19b1` also has a PTC mapping. |
+| `imx952evk19`, `imx952evk15` | i.MX952 19x19 and 15x15 EVKs: remote control, power and temperature measurement, and FTDI EEPROM. |
+| `s32n79rdb` | S32N79-RDB: GPIOs, RCON boot EEPROM, FTDI identification EEPROM, domain power measurement, and SoC temperature. |
+| `val_board_4`, `val_board_5`, `val_board_6`, `val_board_8`, `val_board_9` | Validation profiles with power and temperature measurement; no named boot modes. |
+| `val_board_7`, `val_board_10`, `val_board_11`, `val_board_12`, `val_board_14` | Additional validation profiles. See [Section 3.12](#312-additional-board-profiles) for differences. |
+| `nxp_custom`, `nxp_custom_revB` | Custom profiles with power and temperature measurement. Rev B also has named boot modes and PTC control. |
+| `bench_imx8qm`, `bench_imx8qm_revB`, `bench_imx8qxp`, `bench_imx8qxp_revB`, `bench_imx8mq`, `bench_imx6ull`, `bench_mcu` | Bench profiles with power and temperature measurement. Use `lsbootmode` to check which revisions provide named boot modes. |
+
+FRDM EEPROM identifiers are reserved in the source but are not usable `-board=` profiles in 1.1.132.
 
 ### 3.1 i.MX8MP-EVK
 
@@ -596,23 +550,13 @@ Supported `BOOTMODE_NAME`:
 | 1000 | ecspi | ecSPI Boot |
 | 1110 | infinite_loop | Infinite Loop Mode |
 
-For i.MX8MP-EVK, we have two different CPU board for this base board.
+The 8MPLUSLPD4-CPU profile (`imx8mpevk`) does not support `monitor` or identification `eeprom`. For 8MPLUSLPD4-PWR, select `imx8mpevkpwra0` or `imx8mpevkpwra1` according to the hardware revision. For example, on an A1 board:
 
-CPU board 8MPLUSLPD4-CPU does NOT support monitor and eeprom.
+```sh
+./bcu monitor -board=imx8mpevkpwra1 -dump=power.csv
+```
 
-CPU board 8MPLUSLPD4-PWR support monitor and eeprom.
-
-From version bcu_1.0.128, named imx8mpevk and imx8mpevkpwr respectively.
-
-**NOTE:**
-
-From version bcu_1.0.128, BCU supports the auto detect board function. If you want to use monitor function on i.MX8MP-EVK, please use these two CMDs:
-
-`$ sudo ./bcu monitor [-id=] [-dump] [-hz=]`
-
-Or: `$ sudo ./bcu monitor -board=imx8mpevkpwra1 [-id=] [-dump] [-hz=]`
-
-Please DO NOT use `$ sudo ./bcu monitor -board=imx8mpevk` anymore.
+Alternatively, use `./bcu monitor -auto` when one board with a programmed EEPROM is connected.
 
 ### 3.2 i.MX8DXL-EVK
 
@@ -620,7 +564,7 @@ Supported `BOOTMODE_NAME`:
 
 | **SW1\[1/2/3/4\]** | **BOOTMODE_NAME** | **Boot mode** |
 | --- | --- | --- |
-| 0000 | fuse | Internal Fuses |
+| 0000 | efuse | Internal Fuses |
 | 1000 | usb | USB Serial Download |
 | 0100 | emmc | EMMC |
 | 1100 | sd | USDHC1 SD |
@@ -631,31 +575,19 @@ Supported `BOOTMODE_NAME`:
 
 ### 3.3 i.MX8ULP-EVK series
 
-Support i.MX8ULP-EVK, i.MX8ULP-EVK-B2(Base Board revision), i.MX8ULP-EVK9, i.MX8ULP-WATCH-VAL.
+`imx8ulpevkb2` and `imx8ulpevk9` support the nine presets below. Use the named preset so BCU sets both the boot mode and configuration bits; `-boothex=` or `-bootbin=` alone does not set the configuration. The Watch profiles do not expose named boot modes.
 
-i.MX8ULP-EVK supports 5 boot mode in BCU for now. If more modes are needed, please create an issue in this GitHub or add the command you need in `imx8ulpevk_board_boot_modes[]` board.c.
-
-`BOOTMODE_NAME` for imx8ulpevk/ imx8ulpevkb2:
-
-| **SW1\[8/7/6/5/4/3/2/1\]** | **BOOTMODE_NAME** | **Boot mode** |
+| **BOOTMODE_NAME** | **BCU boot mode** | **BCU boot configuration** |
 | --- | --- | --- |
-| 00 00 00 00 | fuse | Internal Fuses |
-| 01 00 00 00 | usb | USB Serial Download |
-| 10 00 00 00 | emmc_s | A35:EMMC+No M33+No LP |
-| 10 00 00 10 | emmc_nor | A35:EMMC+M33:QSPI-NOR+No LP |
-| 10 00 00 11 | NOT SUPPORT | A35:EMMC+M33:QSPI-NOR+LP |
-| 10 00 01 10 | NOT SUPPORT | A35:EMMC+M33:QSPI-Nand+No LP |
-| 10 00 01 11 | NOT SUPPORT | A35:EMMC+M33:QSPI-Nand+LP |
-| 10 01 00 00 | NOT SUPPORT | A35:SPI-Nand+No M33+No LP |
-| 10 01 00 10 | nand_nor | A35:SPI-Nand+M33:QSPI-NOR+No LP |
-| 10 01 00 11 | NOT SUPPORT | A35:SPI-Nand+M33:QSPI-NOR+LP |
-| 10 01 01 10 | NOT SUPPORT | A35:SPI-Nand+M33:QSPI-Nand+No LP |
-| 10 01 01 11 | NOT SUPPORT | A35:SPI-Nand+M33:QSPI-Nand+LP |
-| 10 10 00 00 | nor_s | A35:SPI-NOR+No M33+No LP |
-| 10 10 00 10 | nor_nor | A35:SPI-NOR+M33:QSPI-NOR+No LP |
-| 10 10 00 11 | NOT SUPPORT | A35:SPI-NOR+M33:QSPI-NOR+LP |
-| 10 10 01 10 | NOT SUPPORT | A35:SPI-NOR+M33:QSPI-Nand+No LP |
-| 10 10 01 11 | NOT SUPPORT | A35:SPI-NOR+M33:QSPI-Nand+LP |
+| `fuse` | `0x00` | `0x00` |
+| `usb` | `0x01` | `0x00` |
+| `emmc_s` | `0x02` | `0x00` |
+| `emmc_nor_lp` | `0x02` | `0x01` |
+| `emmc_nor` | `0x02` | `0x02` |
+| `nand_nor` | `0x02` | `0x12` |
+| `nor_s` | `0x02` | `0x20` |
+| `nor_nor_lp` | `0x02` | `0x21` |
+| `nor_nor` | `0x02` | `0x22` |
 
 ### 3.4 val_board_1
 
@@ -691,11 +623,7 @@ val_board_2 supports 11 boot mode in BCU.
 
 ### 3.6 i.MX93 series
 
-Support i.MX93-11x11-EVK(A/B1), i.MX93-QSB, i.MX93-14x14-EVK, i.MX93W-EVK.
-
-Imx93 supports 11 boot mode in BCU.
-
-`BOOTMODE_NAME` for all imx93 boards:
+The i.MX93 11x11 EVK (A/B1), 14x14 EVK, QSB, and i.MX93W EVK profiles support 16 named boot modes. `val_board_3` uses the same mode list.
 
 | **BOOTMODE_NAME** | **Boot mode** |
 | --- | --- |
@@ -747,15 +675,16 @@ If this GPIO switch is connected to SxA by default, it will cause a continuous l
 
 To address this issue, we have now configured this GPIO switch to default to SxB during reset/init command. When M7 UART functionality is needed, BCU can be used to set FTA_SEL to enable UART functionality.
 
-`$ sudo ./bcu reset emmc -board=imx95evk19 -id=1-6; sudo ./bcu set_gpio ft_fta_sel 0 -board=imx95evk19 -id=1-6`
+Keep remote control enabled with `-keep`, then select M7 UART. Replace `1-6` with the target board's location ID.
+
+```sh
+./bcu reset emmc -keep -board=imx95evk19 -id=1-6
+./bcu set_gpio ft_fta_sel 0 -board=imx95evk19 -id=1-6
+```
 
 ### 3.8 i.MX91 series
 
-Support i.MX91-11x11-EVK(A) and i.MX91-9x9-QSB(A).
-
-i.MX91 supports 11 boot modes in BCU.
-
-`BOOTMODE_NAME` for all imx91 boards:
+The i.MX91 11x11 EVK (`imx91evk11`) and 9x9 QSB (`imx91qsb`) support five named boot modes:
 
 | **BOOTMODE_NAME** | **Boot mode** |
 | --- | --- |
@@ -765,26 +694,16 @@ i.MX91 supports 11 boot modes in BCU.
 | sd | USDHC2 4-bit SD3.0 |
 | nor | FlexSPI Serial NOR |
 | nand_2k | FlexSPI Serial NAND 2K page |
-| infinite_loop |  |
-| test_mode |  |
-| m_fuse | Internal Fuses |
-| m_usb | USB Serial Download |
-| m_emmc | USDHC1 8-bit eMMC 5.1 |
-| m_sd | USDHC2 4-bit SD3.0 |
-| m_nor | FlexSPI Serial NOR |
-| m_nand_2k | FlexSPI Serial NAND 2K page |
-| m_infinite_loop |  |
-| m_test_mode |  |
 
 ### 3.9 i.MX943 series
 
-Support i.MX943-19x19-EVK(A0) and (B1), i.MX943 OrangeBox.
+Supports i.MX943 19x19 EVK A0 (`imx943evk19a0`), EVK B1 (`imx943evk19b1`), and OrangeBox (`imx943obx`).
 
-i.MX943 supports 6 boot modes in BCU.
+i.MX943 supports six named boot modes.
 
 > **NOTE:**<br>*For the i.MX943-19x19-EVK(A0) board, the BCU can function properly only when the first pin of the SW7 DIP switch is set to ON.*
 >
-> *For the i.MX943-19x19-EVK(B1) board, the BCU can work normally only after setting the SW7 DIP switch to 00xx (\[0:3\]).*
+> *For the i.MX943-19x19-EVK(B1) board, set SW7-1 to OFF as reported by BCU. The documented EVK switch setting is `00xx` (`[0:3]`).*
 
 `BOOTMODE_NAME` for i.MX943 boards:
 
@@ -797,296 +716,252 @@ i.MX943 supports 6 boot modes in BCU.
 | nor | Serial NOR |
 | nand | XSPI Serial NAND |
 
+### 3.10 i.MX952 series
+
+The 19x19 (`imx952evk19`) and 15x15 (`imx952evk15`) EVKs support power and temperature measurement. The default power groups are `GROUP_SOC`, `GROUP_SOC_FULL`, and `GROUP_DRAM`; their rail membership differs by board. Both profiles support these boot modes:
+
+| **BOOTMODE_NAME** | **Boot mode** |
+| --- | --- |
+| `usb` | USB Serial Download |
+| `emmc` | eMMC |
+| `sd` | SD card |
+| `nor` | Serial NOR |
+| `nand_2k` | Serial NAND, 2 KiB page |
+| `nand_4k` | Serial NAND, 4 KiB page |
+
+### 3.11 S32N79-RDB
+
+Use `-board=s32n79rdb`. The board selects its boot source through the RCON EEPROM, not a boot-mode DIP switch. `set_boot_mode` programs the EEPROM; `get_boot_mode` reads back the boot setting. This is separate from the FTDI board-identification EEPROM managed by `eeprom`.
+
+| **BOOTMODE_NAME** | **Boot source or configuration** |
+| --- | --- |
+| `mmc` | MMC |
+| `octal-spi-nor` | Octal SPI NOR |
+| `sd` | SD card |
+| `custom` | Board-specific byte sequence. Supply a comma-separated list of `0xNN` bytes immediately after `custom`. |
+
+For example, select SD and verify the persistent boot setting before resetting:
+
+```sh
+./bcu set_boot_mode sd -board=s32n79rdb
+./bcu get_boot_mode -board=s32n79rdb
+```
+
+The presets write from offset `0x00`. Use `-cfg_addr=0xNN` only when the board's RCON layout calls for a different write offset; `get_boot_mode` still reads the preset offset. Add `-id=ID` when multiple boards are connected.
+
+Use `./bcu monitor -board=s32n79rdb -temp` for PAC1934 rail readings and SA56004 SoC temperature, or `./bcu temp -board=s32n79rdb` for a single temperature reading. Power groups include `TOTAL`, `CORE_MAIN_0V77`, `APS0_1_RTU1_2_0V77`, `APS2_3_0V77`, `ALWAYS_ON`, `HKI`, `DDR`, `ANA_SD_1V5`, and `IO`. For GPIO names, use `./bcu lsgpio -board=s32n79rdb`.
+
+### 3.12 Additional board profiles
+
+| **Profile** | **Notes** |
+| --- | --- |
+| `val_board_7` | Uses the i.MX943 boot mode names and has power and temperature mappings. |
+| `val_board_10` | Use the `*_imx8qm` or `*_imx8qxp` boot names as appropriate; for example, `sd_imx8qxp`. Has temperature sensing but no mapped power rails. |
+| `val_board_11` | GPIO control, `emmc`/`sd`/`serial` boot modes, power measurement, and temperature sensing. |
+| `val_board_12` | Power, temperature, and [BCUsd-PTC](#28-bcusd-ptc-temperature-control) support. No named boot modes. |
+| `val_board_14` | Uses the i.MX95 boot mode names and the i.MX95 19x19 EVK power groups. Has FTDI EEPROM and temperature support. |
+
 ## 4 Monitor Usage
 
-Command to use the power measurement function:
+Run the power monitor on a profile with mapped power rails:
 
-`$ sudo ./bcu monitor -board=imx8dxlevk`
+```sh
+./bcu monitor -board=imx8dxlevk -dump=power.csv
+```
 
-When measuring power, you can use the \[-dump=xxx\] option to output data to a "xxx.csv" file with a specified file name at the same time.
-
-More options please check “monitor command” in Section 2.3.
+Omit `-dump=power.csv` for display only. Add `-temp` only if the selected board has a mapped temperature sensor. See [monitor options](#24-options-for-specific-command).
 
 ### 4.1 Modify the measurement range
 
-Press the letter on keyboard to control corresponding extra sense resistor which can modify the measurement range if the rail support this function.
-
-For example, on i.MX8DXL-EVK:
+Press the case-sensitive letter shown next to a rail to switch its sense resistor when two ranges are available. The active range is marked with `*`.
 
 ![i.MX8DXL EVK measurement rail in the display](images/imx8dxl-measurement-range.png)
 
-“vdd_snvs_4p2” only has one measurement range \[0~50mA\] which is corresponded to one sense resistor \[rsense1: 2000 milliohm\]. It cannot change the measurement range.
+The screenshot illustrates the controls; use the live display for your board's key assignments and ranges. In the 1.1.132 `imx8dxlevk` defaults, `vdd_snvs_4p2` has one range (2000 mΩ, 50 mA full-scale magnitude). `vdd_main` has two (64 mΩ and 69800 mΩ, about 1562.5 mA and 1.4 mA).
 
-“vdd_main” has two sense resistors \[rsense1: 60 milliohm, rsense2: 10000 milliohm\]. So it has two measurement ranges \[0~1666.7mA and 0~10.0mA\]. You can press “H” on the keyboard to change the max measurement range when BCU monitor function is running. The selected range is marked with “\*”.
-
-**NOTE:**
-
-If the resistance value of the sensing resistor is changed/reworked, please modify the corresponding resistance value in the configuration file(config.yaml) . For the specific modification method, please refer to [Section 4.5](#45-yaml-config-file-usage)
+Use `./bcu monitor -board=imx8dxlevk -autoranging` to switch automatically on rails with both sense resistors configured. Automatic switching runs during display refresh; it does not work with `-nodisplay`. If the hardware resistors have been reworked, update their actual values in [the YAML configuration](#45-yaml-config-file-usage).
 
 ### 4.2 Hot-keys support
 
-Press 1 on keyboard to reset all Avg value.
-
-Press 2 on keyboard to reset all MaxMin value.
-
-Press 3 on keyboard to reset all Avg and MaxMin values.
-
-Press 4 on keyboard to switch the unit of Current as the order of mA/Auto/uA.
-
-Press 5 on keyboard to reset board. BCU will ask you which boot mode will be used after reset. After reset the board, all sense resistors will be chosen to the default to ensure the board boot normally. After reset the board, Avg/Max/Min will be reset, too.
-
-Press 6 on keyboard to resume board which just simulate pressing the ON/OFF button once shortly. After reset the board, Avg/Max/Min will NOT be reset and will NOT switch sense resistor for now.
+| **Key** | **Action in the live monitor** |
+| --- | --- |
+| `1` | Reset averages (or RMS statistics). |
+| `2` | Reset minimum and maximum values. |
+| `3` | Reset both sets of statistics. |
+| `4` | Cycle current units through mA, automatic, and µA. |
+| `5` | On a board with reset support, prompt for a boot mode, reset the board, return range switches to their default state, and reset statistics. |
+| `6` | Simulate a short ON/OFF press on a supported board without clearing statistics or changing sense resistors. |
+| Rail letter | Switch that rail's measurement range if available. |
+| `Ctrl+C` | Stop the monitor and close the CSV. |
 
 ### 4.3 Data display refresh rate
 
-BCU monitor function will show real-time data by default which means that the data displayed on the terminal is refreshed every time a sample is taken.
+By default, the live table refreshes as samples are read. Set `-hz=` to limit how often the terminal is redrawn; for example, `-hz=0.5` sets a two-second refresh interval. This does not impose a sampling rate. Less frequent redraws can reduce terminal overhead, especially on Windows.
 
-However, refreshing the display too fast will cause us to be unable to see clearly what is displayed, and at the same time will cause a serious drop in the sampling rate on the Windows version.
-
-So, we can use `monitor` command with option `[-hz=]` to set the display refresh times in one second. Support float number.
-
-- Windows: \> `.\bcu.exe monitor [-board=xxx] -hz=”0.5”`
-- Linux: `$ sudo ./bcu monitor [-board=xxx] -hz=0.5`
-
-Limiting the display refresh rate will not limit the data sampling rate. BCU will always sample power data at the fastest speed it can reach. The values after each display refresh contains all the sampling data before that.
-
-Restricting the display refresh rate will increase the sampling rate under the current single-thread architecture on Windows version. Because under Windows, refreshing the display once in the terminal will take a long time.
-
-The max refresh speed is limited by computer performance(sampling rate), system version and `[-hz=]`. The real time refresh Hz will show at the bottom of the TUI window.
-
-`Real display Hz: 1.0`
-
-Currently, the CMD used to achieve the maximum sampling speed on Windows is:
-
-`> .\bcu.exe monitor -board=imx8dxlevk -hz=”0.5”`
-
-The smaller the value of `[-hz=]`is, the faster the sampling speed can reach.
-
-Because of different terminal implementations, the high display refresh rate under Linux will not affect the sampling rate.
+- Windows: `.\bcu.exe monitor -board=imx8dxlevk -hz=0.5`
+- Linux: `./bcu monitor -board=imx8dxlevk -hz=0.5`
 
 ### 4.4 Dump data to .csv file
 
-Use the CMD with option `[-dump]` or `[-dump=filename.csv]`
+Use `-dump` to write `monitor_record.csv` or `-dump=power.csv` to choose a file. BCU overwrites an existing file at that path. Use `-pmt` with CSV output for PMT-compatible columns, or `-stats` on a standard CSV to add summary rows on exit.
 
-The speed of dumping data is related to computer performance, system version and real-time data display.
+Use `-nodisplay` to skip the live table while continuing to capture samples. For example:
 
-Using `[-nodisplay]` option will select `[-dump]` by default, and it will not display the real-time data. Just dump the data to .csv file with the maximum speed.
+```sh
+./bcu monitor -board=imx8dxlevk -dump=power.csv -nodisplay -stats
+```
 
-For now, the CMD used to achieve the maximum dumping speed on Windows is:
-
-`> .\bcu.exe monitor -board=imx8dxlevk -dump -nodisplay -hz=”0.5”`
-
-Because of different terminal implementations, the high display refresh rate under Linux will not affect the sampling rate.
+Stop with `Ctrl+C` so the file is closed normally. For unattended Linux captures, see [Section 2.6](#26-power-measurement-and-dump-in-the-background-on-linux-host).
 
 ### 4.5 Yaml config file usage
 
-Yaml config file will be created automatically when the first time you use BCU. It will be called as “config.yaml” in the same folder of bcu.exe/bcu.
+BCU generates `bcu_config.yaml` when it first needs configuration. It is normally at `$HOME/bcu_config.yaml` on Linux/macOS or `%USERPROFILE%\bcu_config.yaml` on Windows, not next to the executable. Run `bcu conf_path` (or `bcu -cp`) with the same account and invocation you use for measurements to get the actual path, especially under `sudo` or Snap.
 
-**NOTE:**
-
-Every time after updating the new version of BCU, please delete the original config.yaml and then run BCU.
-
-The config file looks like:
+The following is an excerpt of the generated i.MX8DXL EVK configuration, not a standalone replacement file:
 
 ```yaml
-config_version: bcu_1.0.191-0-g7cee143
-# show_id can set the display order of the rails.
-# show_id should start from 1.
-# If show_id: 0, it means that this rail will not be displayed and dumped.
-#
-# Please DO NOT delete any line of a power rail!
-# If you don't want to show it, please just set its "show_id" as 0.
-#
-# Unit of rsense1 and rsense2 is Milliohm.
-#
-# Can add, modify or delete groups for each platform with power measurement.
-# Up to 10 groups can be added to each platform.
-# Please follow the existing examples to add groups.
-
+config_version: bcu_1.1.132-0-gc16f604
 boardname: imx8dxlevk
 mappings:
-    - on_board_5v0        : { rsense1: 10      , rsense2: 10      , show_id: 1   }
-    - vdd_usb_3v3         : { rsense1: 1650    , rsense2: 1650    , show_id: 2   }
-    - 3v3_io              : { rsense1: 1650    , rsense2: 1650    , show_id: 3   }
-    - 3v3_enet            : { rsense1: 3300    , rsense2: 3300    , show_id: 4   }
-    - 3v3_pmic_in         : { rsense1: 10      , rsense2: 10      , show_id: 5   }
-    - on_board_3v3        : { rsense1: 10      , rsense2: 10      , show_id: 6   }
-    - vdd_snvs_4p2        : { rsense1: 2000    , rsense2: 2000    , show_id: 7   }
-    - vdd_main            : { rsense1: 64      , rsense2: 10000   , show_id: 8   } #Range: rsense1=>1562.5mA, rsense2=>10.0mA
-    - vdd_memc            : { rsense1: 54      , rsense2: 10000   , show_id: 9   } #Range: rsense1=>1851.9mA, rsense2=>10.0mA
-    - vdd_ddr_vddq        : { rsense1: 124     , rsense2: 10000   , show_id: 10  } #Range: rsense1=>806.5mA, rsense2=>10.0mA
-    - ddr_vdd2            : { rsense1: 10      , rsense2: 10      , show_id: 11  }
-    - vdd_enet0_1p8_3p3   : { rsense1: 3320    , rsense2: 3320    , show_id: 12  }
-    - vdd_ana             : { rsense1: 4       , rsense2: 10000   , show_id: 13  } #Range: rsense1=>25000.0mA,rsense2=>10.0mA
-......
-    - emmc0               : { rsense1: 3000    , rsense2: 3000    , show_id: 23  }
-    - on_board_12v0       : { rsense1: 10      , rsense2: 10      , show_id: 24  }
-groups: #Please do NOT delete this line.
-    - GROUP_SOC           : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc"
-    - GROUP_SOC_FULL      : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc,3v3_io,vdd_enet0_1p8_3p3,1v8_2,1v8_3"
+    - on_board_5v0        : { rsense1: 10      , rsense2: 10      , show_id: 1  }
+    - vdd_usb_3v3         : { rsense1: 1650    , rsense2: 1650    , show_id: 2  }
+    - vdd_snvs_4p2        : { rsense1: 2000    , rsense2: 2000    , show_id: 7  }
+    - vdd_main            : { rsense1: 64      , rsense2: 69800   , show_id: 8  } # Range: 1562.5 mA or 1.4 mA
+    # Other generated mappings omitted here.
+groups: # Keep this header.
+    - GROUP_SOC           : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc,vdd_ddr_vddq,vdd_ana,1v8_1,1v8_4,1v8_5"
+    - GROUP_SOC_FULL      : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc,vdd_ddr_vddq,vdd_ana,1v8_1,1v8_4,1v8_5,3v3_io,vdd_enet0_1p8_3p3,1v8_2,1v8_3"
     - GROUP_DRAM          : "ddr_vdd1,ddr_vdd2"
     - GROUP_PLATFORM      : "on_board_12v0"
-......
+    # Other generated groups omitted here.
 ```
 
-If the modified config file will cause BCU to execute error, please delete “config.yaml” file and re-config it after re-running the BCU.
+If BCU rejects an edited file, move it aside as a backup and run BCU again to generate a clean file. Reapply the needed customizations to the new file.
 
 **4.5.1 Re-config values of sensing resistances**
 
-You can re-config the values of sensing resistances in the config file, if the resistance value of the sensing resistor is changed/reworked.
+Use **milliohms** for both `rsense1` and `rsense2`. For a rail with one resistor, enter the same value in both fields. For example: `- on_board_5v0: { rsense1: 10, rsense2: 10, show_id: 1 }`.
 
-Unit of rsense1 and rsense2 is **<ins>Milliohm</ins>**.
-
-For a power measurement rail with only one range, please set the resistance value you used to rsense1 and rsense2 at the same time. Just like this.
-
-`- on_board_5v0        : { rsense1: 10      , rsense2: 10      , show_id: 1   }`
-
-If a power measurement rail has two ranges, please pay attention to the way of resistance configuration.
-
-For example on i.MX8MPEVK-PWR:
+For a switchable rail, use the actual resistance in each switch state. For example, on i.MX8MPEVK-PWR:
 
 ![Range switching circuit on i.MX8MPEVK-PWR](images/imx8mp-range-switching.png)
 
 Fig. 1 Range switching circuit on i.MX8MPEVK-PWR
 
-The configuration of the rail in the Fig. 1 in the config.yaml:
+Example mapping: `- nvcc_snvs_1v8: { rsense1: 10000, rsense2: 509000, show_id: 10 }`.
 
-`nvcc_snvs_1v8       : { rsense1: 10000   , rsense2: 509000  , show_id: 10  }`
+When NCP45541 is enabled, R78 is bypassed. The sense resistance is R83 (10 Ω), corresponding to the wider range (`rsense1: 10000`). When it is disabled, the resistance is R78 + R83 (509 Ω), corresponding to the more sensitive range (`rsense2: 509000`). Preserve the structure and indentation of the generated file when editing it.
 
-At present, the circuit design of all rails with range switching function is similar to Fig. 1.
+**4.5.2 Range selection**
 
-When NCP45541 is enabled, R78 can be regarded as being shorted. At this time, the value of sense resistor is 10 ohms of R83. This corresponds to the range with the large measurement range. So set the rsense1 in the config.yaml as 10000 milliohm.
-
-When NCP45541 is disabled, the value of sense resistors is 509 ohms of R78+R83. This corresponds to the range with the small measurement range. So set the rsense2 in the config.yaml as 509000 milliohm.
-
-You can change the space of the rsense value or not. In addition, please DO NOT modify any spaces of the config file.
-
-**~~4.5.2 Make the range fixed to make BCU read faster~~**
-
-Now, we can switch sense resistors when BCU runs with the max reading speed. So drop this function. The related settings in config.yaml will be ignored.
-
-~~If you want to switch current range by pressing the corresponding key when BCU runs, BCU need read the gpio’s status named “SR\_” every time it read power values. It will cost a lot of time to re-config io expander on the i2c bus.~~
-
-~~If you set “israngefixed” as true, you cannot switch current range when BCU runs, but it makes BCU reading faster(~30% speed faster than setting it as false). You can still switch current range manually by changing “extra_sr” in the config.yaml. The max range it can reach is shown after the “#” in the same line.~~
-
-~~If you set “israngefixed” as false, “extra_sr” will be ignored. And you can switch current range when BCU runs by pressing the corresponding key.(Please pay attention about the letter case) However, the BCU read speed will be slower.~~
+Use the live monitor keys or `-autoranging` as described in [Section 4.1](#41-modify-the-measurement-range). The former `israngefixed` and `extra_sr` configuration fields are not used in 1.1.132.
 
 **4.5.3 Re-config the display order of the rails**
 
-The values of “show_id” can set the display order of the rails.
-
-If set show_id as 0, then this rail will not be display in the TUI and will not be dumped in the .csv file. If all four rails on one PAC1934 are disabled by setting show_id as 0, the PAC1934 will not be read when sample power data which means will increase the sample speed.
+Use positive `show_id` values to order the rails. Set `show_id: 0` to hide a rail from the live table and CSV instead of deleting its mapping.
 
 **4.5.4 Re-config the group settings**
 
-- Supports displaying/setting up to 10 groups.
-- Supports the addition and deletion of groups.
-
-Please follow the format of existing groups to add the groups you need.
-
-```text
-mappings:
-    - on_board_5v0        : { rsense1: 10      , rsense2: 10      , show_id: 1   }
-    - vdd_usb_3v3         : { rsense1: 1650    , rsense2: 1650    , show_id: 2   }
-......
-groups: #Please do NOT delete this line.
-    - GROUP_SOC           : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc"
-    - GROUP_SOC_FULL      : "vdd_main,vdd_usb_3v3,3v3_enet,vdd_snvs_4p2,vdd_memc,3v3_io,vdd_enet0_1p8_3p3,1v8_2,1v8_3"
-    - GROUP_DRAM          : "ddr_vdd1,ddr_vdd2"
-    - GROUP_PLATFORM      : "on_board_12v0"
-    - MY_GROUP_xxx        : "rail_name_from_mappings1,rail_name_from_mappings2"
-```
+Edit the list under the board's `groups:` header to add, change, or remove power sums. Each group uses a quoted, comma-separated list of rail names from the same board's `mappings`. The limit is 10 groups per profile, including defaults. For example, add `- GROUP_INPUT: "on_board_5v0,vdd_usb_3v3"` to the i.MX8DXL EVK group list.
 
 **4.5.5 Version information check**
 
-In order to ensure that the config.yaml file corresponds to the BCU application version, a configuration file version check is added.
-
-When there are no major changes to the configuration file between versions, BCU will automatically update the version information of the configuration file.
-
-If the new version of the BCU has major changes to the configuration file, the user will be reminded to delete the old version of the configuration file.
+On compatible upgrades, BCU updates the `config_version` header without refreshing your existing mappings or groups. If BCU reports incompatible configuration, or if you need the new default rails and groups for i.MX952 or S32N79-RDB, back up `bcu_config.yaml`, let BCU generate a new file, and merge only the customizations you still need.
 
 ### 4.6 Some other options
 
-Please refer to [Section 2.4](#24-options-for-specific-command) for some statistics and sampling setting options.
+See [Section 2.4](#24-options-for-specific-command) for statistics and sampling options.
 
 #### 4.6.1 Server function
 
-This function will set up a TCP server to respond to the requests from clients connected to 0.0.0.0:65432.
+`./bcu server -board=imx8dxlevk` listens on TCP port `65432` on all IPv4 interfaces. Connect to the host's address, or `127.0.0.1:65432` from the same host. The server has no authentication; restrict access to trusted clients. Use a standalone binary or build for this function rather than a strictly confined Snap.
 
-In this function:
+Only one client is served at a time. The server starts sampling on connection and waits for another connection if the client disconnects. It does not show the live monitor table. Use `monitor -dump` for CSV capture.
 
-- The TUI will not show the collected data.
-- Currently supports only one client to connect to the server at the same time.
-- After the client disconnects, it will continue to monitor the port until the client sends a quit request.
-- The dump data function is not supported.
-
-Supported requests:
-
-- data request
-  - Will return the average power of all rails between the last request and current request.
-  - Return format: “iso8601_time;rail_name_1:rail_power_avg_1; rail_name_2:rail_power_avg_2; rail_name_3:rail_power_avg_3;…… rail_name_n:rail_power_avg_n;”
-
-<!-- -->
-
-- quit
-  - Before sending this command, if the client disconnects, the BCU will not exit. It will continue to monitor the port 65432.
-  - After receiving this command, the BCU will exit the server function and will not continue to monitor the port.
+| **Request (exact text, no line ending)** | **Response** |
+| --- | --- |
+| `data request` | Return the timestamp and average power in mW for each displayed rail since the previous data request (or connection). Format: `ISO8601;rail1:average_mW;rail2:average_mW;` |
+| `quit` | Stop the server. |
 
 ## 5 Build Steps
 
+Check out the documented version and initialize its submodules before building:
+
+```sh
+git clone --branch bcu_1.1.132 --recurse-submodules https://github.com/nxp-imx/bcu.git
+cd bcu
+```
+
 ### 5.1 Windows Version
 
-1.  download Visual Studio 2017 or latest community version (free)
-2.  \> `git clone https://github.com/NXPmicro/bcu.git`
-3.  \> `git submodule update --init`
-4.  open Board_Control_Utilities.sln by VS
-5.  click build button
+Install Visual Studio with Desktop development with C++, the MSVC `v143` toolset, and a Windows SDK. For ARM64, install the ARM64 C++ build tools as well. Open `Board_Control_Utilities.sln` and select `Release` with `x64` or `ARM64`, or use a Visual Studio Developer Command Prompt:
+
+```bat
+msbuild Board_Control_Utilities.sln /p:Configuration=Release /p:Platform=x64
+```
+
+Use `/p:Platform=ARM64` for ARM64. The executable is `x64\Release\Board_Control_Utilities.exe` or `ARM64\Release\Board_Control_Utilities.exe`. Hardware access requires the matching FTDI D2XX driver.
 
 ### 5.2 Linux Version
 
-Ubuntu 16.04 does not support to build bcu since version bcu_1.1.25. Please use Ubuntu 18.04 and above system to build Linux version.
+The release workflow builds both Linux architectures on Ubuntu 20.04. On Debian/Ubuntu, install the development packages and run CMake from the source checkout:
 
-1.  `$ sudo apt-get update`
-2.  `$ sudo apt-get install libftdi1-dev libyaml-dev openssl pkgconf libncurses5-dev libssl-dev libconfuse-dev`
-3.  `$ git clone https://github.com/NXPmicro/bcu.git`
-4.  `$ cd bcu/`
-5.  `$ git submodule update --init`
-6.  `$ cmake .`
-7.  `$ make`
+```sh
+sudo apt-get update
+sudo apt-get install build-essential cmake pkg-config libftdi1-dev libusb-1.0-0-dev libyaml-dev
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/bcu version
+```
 
-### 5.3 MacOS Sonoma 14.x Version(x64 version)
+### 5.3 macOS (Intel)
 
-1. install Homebrew to `/usr/local/bin`:
+Build locally on Intel because the published `bcu_mac` is ARM64. Use Xcode Command Line Tools and Intel Homebrew (usually `/usr/local`). Install the dependencies with the same Homebrew architecture as the compiler and target binary.
 
-   `$ /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
+```sh
+brew install cmake pkgconfig libftdi libusb libyaml
+export PKG_CONFIG_PATH="$(brew --prefix)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+./build/bcu_mac version
+```
 
-2. install the following package with homebrew to `/usr/local/Cellar`:
+### 5.4 macOS (Apple Silicon)
 
-   `$ brew install pkgconfig libftdi libyaml openssl`
-
-3. create soft link for pkgconfig of openssl. Please pay attention to the path to pkgconfig and openssl.
-
-   `$  ln -s /usr/local/Cellar/openssl@1.1/1.1.1i/lib/pkgconfig/*.pc /usr/local/lib/pkgconfig/`
-
-4. `$ cd bcu/`
-
-5. `$ git submodule update --init`
-
-6. `$ cmake .`
-
-7. `$ make`
-
-### 5.4 MacOS Sonoma 14.x Version(arm64 version)
-
-1. Start a x86 mode shell:
-
-   `$ arch -x86_64 $SHELL`
-
-2. Then all operations should be run under this x86 shell.
-
-3. Steps are same with MacOS Big Sur 11.x Version(x64 version)
+Run the [same CMake commands](#53-macos-intel) in a native ARM64 terminal with ARM64 Homebrew (usually `/opt/homebrew`). The resulting binary is `build/bcu_mac`. Rosetta and x86 Homebrew libraries are not required for this native build.
 
 ## 6 Release Notes
+
+### Bcu_1.1.132
+
+- Adds native Linux and Windows ARM64 release binaries: `bcu_ubuntu_arm64` and `bcu_windows_arm64.exe`.
+- Includes the S32N79-RDB PAC1934 rails and SoC power-domain groups from the 1.1.131 tag. Adds SA56004 SoC temperature to `temp` and `monitor -temp`, and corrects SFP4 GPIO names.
+- Fixes Linux `lsftdi` enumeration so listing does not detach the kernel serial driver. EEPROM probing with `-auto` can still interrupt serial ports.
+- Corrects PAC193x bus-voltage conversion and releases the I²C bus on relevant PAC193x or mux transfer errors. Fixes a build error on newer Ubuntu releases.
+
+### Bcu_1.1.130
+
+- Adds `val_board_14` with i.MX95 boot modes, 19x19 EVK power groups, a temperature sensor, and FTDI EEPROM support.
+
+### Bcu_1.1.129
+
+- Adds S32N79-RDB GPIO and RCON EEPROM boot-mode support, including named presets, custom configuration bytes, and configurable write offsets. Returns the board's I²C enable pins to their required state after applicable operations.
+- Extends `lsftdi` to show serial numbers and product descriptions; adds `eeprom -w_ftdi_sn=` for updating the FTDI USB serial number.
+- Reserves FRDM EEPROM identifiers in source comments only. This does not add FRDM board control to BCU.
+
+### Bcu_1.1.128
+
+- Includes i.MX952 power-group rail name and membership corrections from the 1.1.126 and 1.1.127 tags. Removes `nvcc_ld_3v3` from the 15x15 EVK's `GROUP_SOC` while keeping it in `GROUP_SOC_FULL`.
+
+### Bcu_1.1.125
+
+- Adds the i.MX952 15x15 EVK (`imx952evk15`) with remote control, power measurement, temperature sensing, and FTDI EEPROM.
+
+### Bcu_1.1.124
+
+- Adds the i.MX952 19x19 EVK (`imx952evk19`) and the `val_board_12` profile. Extends `val_board_11` GPIO and `val_board_10` i.MX8QXP boot support.
+- Adds BCUsd-PTC commands and `monitor -autoranging` for boards with switchable sense resistors.
+- Fixes a Windows build error.
 
 ### Bcu_1.1.123
 
@@ -1660,7 +1535,7 @@ Bug fix
 
 ## 7 Known issue
 
-- ~~The speed of reading power values is very slow.(Windows version)~~ (Solved)
-- ~~When reading power data, erroneous data may be read. (Windows version) Not sure if it is caused by some debug cables.~~ (Solved)
-- Lsftdi CMD sometimes fails when the debug cable is just plugged in. (Both versions)
-- 8ulp cannot use option \[-boothex=\] in command reset, because the bootmode and boot config are split in 1.1.28.
+- If `lsftdi` does not find a just-connected cable, wait for the OS to enumerate it and try again. On Linux, also check FTDI USB permissions.
+- `-auto` can temporarily interrupt other FTDI serial connections while probing EEPROMs. To avoid scanning other devices, use `-board=MODEL -id=ID`.
+- Use a named boot mode on boards with separate boot configuration, such as i.MX8ULP EVK. `-boothex=` and `-bootbin=` alone do not set the configuration bits.
+- `monitor -autoranging` requires the live display; it has no effect with `-nodisplay`.
