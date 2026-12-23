@@ -1,17 +1,18 @@
 # Board Remote Control Utilities(BCU) Release Notes
 
-**Ver. 1.1.132**
+**Ver. 1.1.135**
 
-**2026.12.3**
+**2026.12.23**
 
-[Download BCU 1.1.132](https://github.com/nxp-imx/bcu/releases/tag/bcu_1.1.132) (GitHub pre-release). This page describes the `bcu_1.1.132` tag.
+This page describes the `bcu_1.1.135` tag. The binaries and `BCU.pdf` will be available on the [BCU 1.1.135 release page](https://github.com/nxp-imx/bcu/releases/tag/bcu_1.1.135) once the release is published.
 
 ## Revision History
 
-Dates for 1.1.124 and later are GitHub publication dates (UTC).
+The 1.1.135 entry uses the tagged commit date (UTC). Dates from 1.1.124 through 1.1.132 are GitHub publication dates (UTC).
 
 | **DATE** | **Release notes** | **DESCRIPTION** | **MODIFIED BY** |
 | --- | --- | --- | --- |
+| 2026.12.23 | [Bcu_1.1.135](#bcu_11135) | Release notes PDF, quieter PCT2075 initialization, and Snap `core24` | Clark Wang |
 | 2026.12.3 | [Bcu_1.1.132](#bcu_11132) | Linux and Windows ARM64 binaries; S32N79-RDB power and temperature monitoring | Xiaoning Wang |
 | 2026.6.22 | [Bcu_1.1.130](#bcu_11130) | Add `val_board_14` support | Xiaoning Wang |
 | 2026.5.28 | [Bcu_1.1.129](#bcu_11129) | S32N79-RDB GPIO and RCON boot configuration; FTDI enumeration and serial number updates | Joseph Guo |
@@ -141,12 +142,12 @@ Source code and more information are available in the [BCU GitHub repository](ht
 
 ### 1.1 Running environment
 
-| **Host** | **1.1.132 release binary** | **Requirements** |
+| **Host** | **1.1.135 release binary** | **Requirements** |
 | --- | --- | --- |
 | Windows 10/11, x64 | `bcu.exe` | Install the x64 [FTDI D2XX driver](https://ftdichip.com/drivers/d2xx-drivers/). |
 | Windows 11, ARM64 | `bcu_windows_arm64.exe` | Install the ARM64 FTDI D2XX driver, which provides `ftd2xx.dll`. |
 | Linux, x86-64 or ARM64 | `bcu` or `bcu_ubuntu_arm64`, respectively | Both are built on Ubuntu 20.04. Install the runtime libraries below. |
-| macOS, Apple Silicon | `bcu_mac` | The published binary targets macOS 26.0 or later and uses ARM64 Homebrew libraries in `/opt/homebrew`. Run `brew install libftdi libusb libyaml` and `chmod +x bcu_mac`. For Intel Macs or older macOS, [build locally](#5-build-steps) instead. |
+| macOS, Apple Silicon | `bcu_mac` | The release build uses ARM64 Homebrew libraries in `/opt/homebrew`. Run `brew install libftdi libusb libyaml` and `chmod +x bcu_mac`. For Intel Macs or if the binary is incompatible with your macOS version, [build locally](#5-build-steps) instead. |
 
 **Linux release binaries**
 
@@ -156,11 +157,11 @@ chmod +x bcu
 ./bcu version
 ```
 
-On ARM64, use `bcu_ubuntu_arm64` in place of `bcu`. For non-root USB access, have an administrator install the [FTDI udev rule from `master`](https://github.com/nxp-imx/bcu/blob/master/snap/local/udev/70-bcu-nxp-ftdi.rules) in `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and reconnect the FTDI device. The rule grants access to the active local seat and to members of `dialout`. For SSH or headless use, if needed, run `sudo usermod -aG dialout "$USER"` and log out and back in.
+On ARM64, use `bcu_ubuntu_arm64` in place of `bcu`. For non-root USB access, have an administrator install the [FTDI udev rule](https://github.com/nxp-imx/bcu/blob/bcu_1.1.135/snap/local/udev/70-bcu-nxp-ftdi.rules) in `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules`, and reconnect the FTDI device. The rule grants access to the active local seat and to members of `dialout`. For SSH or headless use, if needed, run `sudo usermod -aG dialout "$USER"` and log out and back in.
 
 **Linux Snap**
 
-Use a host with `snapd`. The Snap recipe at `bcu_1.1.132` uses `core20`, while the recipe on `master` uses `core24`. The Snap Store package may differ from the GitHub release version; check `bcu-nxp version` after installation.
+The 1.1.135 Snap recipe uses the `core24` runtime. Use a host with `snapd` and `core24` support. The Snap Store package may differ from the GitHub release version; check `bcu-nxp version` after installation.
 
 ```sh
 sudo snap install bcu-nxp
@@ -170,11 +171,11 @@ sudo snap run bcu-nxp lsftdi
 
 Connect `raw-usb` only if it is not already connected. A strict install does not install host udev rules; use `sudo snap run bcu-nxp` for USB access or install the rule above for non-root use.
 
-On Ubuntu with AppArmor, `sudo snap install --devmode bcu-nxp` opts out of strict confinement. Snap builds with the FTDI provisioning hook from `master` install the rule automatically in devmode. For packages without that hook, install the rule manually as described above. After the rule grants access, run `bcu-nxp` without an alias. For an existing devmode install, use `sudo snap refresh bcu-nxp --devmode`. Reconnect the device if permissions have not yet updated.
+On Ubuntu with AppArmor, `sudo snap install --devmode bcu-nxp` opts out of strict confinement. Packages built with the 1.1.135 recipe provision the FTDI rule on install or refresh in devmode. For packages without that hook, install the rule manually as described above. After the rule grants access, run `bcu-nxp` without an alias. For an existing devmode install, use `sudo snap refresh bcu-nxp --devmode`. Reconnect the device if permissions have not yet updated.
 
 ### 1.2 License
 
-BCU is licensed under the BSD 3-Clause license. See [LICENSE](https://github.com/nxp-imx/bcu/blob/bcu_1.1.132/LICENSE).
+BCU is licensed under the BSD 3-Clause license. See [LICENSE](https://github.com/nxp-imx/bcu/blob/bcu_1.1.135/LICENSE).
 
 ## 2 Usage Examples
 
@@ -505,7 +506,7 @@ For example, read controller status without changing its settings:
 
 ## 3 Supported Platforms
 
-Use the exact profile name from `bcu lsboard` with `-board=MODEL`. The table lists the profiles in 1.1.132. Use `lsgpio` and `lsbootmode` to check a profile's GPIO and boot mode names. Not every profile supports reset, EEPROM, power, or temperature measurement.
+Use the exact profile name from `bcu lsboard` with `-board=MODEL`. The table lists the profiles in 1.1.135. Use `lsgpio` and `lsbootmode` to check a profile's GPIO and boot mode names. Not every profile supports reset, EEPROM, power, or temperature measurement.
 
 | **`-board=` value** | **Board/Platform and capabilities** |
 | --- | --- |
@@ -531,7 +532,7 @@ Use the exact profile name from `bcu lsboard` with `-board=MODEL`. The table lis
 | `nxp_custom`, `nxp_custom_revB` | Custom profiles with power and temperature measurement. Rev B also has named boot modes and PTC control. |
 | `bench_imx8qm`, `bench_imx8qm_revB`, `bench_imx8qxp`, `bench_imx8qxp_revB`, `bench_imx8mq`, `bench_imx6ull`, `bench_mcu` | Bench profiles with power and temperature measurement. Use `lsbootmode` to check which revisions provide named boot modes. |
 
-FRDM EEPROM identifiers are reserved in the source but are not usable `-board=` profiles in 1.1.132.
+FRDM EEPROM identifiers are reserved in the source but are not usable `-board=` profiles in 1.1.135.
 
 ### 3.1 i.MX8MP-EVK
 
@@ -777,7 +778,7 @@ Press the case-sensitive letter shown next to a rail to switch its sense resisto
 
 ![i.MX8DXL EVK measurement rail in the display](images/imx8dxl-measurement-range.png)
 
-The screenshot illustrates the controls; use the live display for your board's key assignments and ranges. In the 1.1.132 `imx8dxlevk` defaults, `vdd_snvs_4p2` has one range (2000 mΩ, 50 mA full-scale magnitude). `vdd_main` has two (64 mΩ and 69800 mΩ, about 1562.5 mA and 1.4 mA).
+The screenshot illustrates the controls; use the live display for your board's key assignments and ranges. In the 1.1.135 `imx8dxlevk` defaults, `vdd_snvs_4p2` has one range (2000 mΩ, 50 mA full-scale magnitude). `vdd_main` has two (64 mΩ and 69800 mΩ, about 1562.5 mA and 1.4 mA).
 
 Use `./bcu monitor -board=imx8dxlevk -autoranging` to switch automatically on rails with both sense resistors configured. Automatic switching runs during display refresh; it does not work with `-nodisplay`. If the hardware resistors have been reworked, update their actual values in [the YAML configuration](#45-yaml-config-file-usage).
 
@@ -820,7 +821,7 @@ BCU generates `bcu_config.yaml` when it first needs configuration. It is normall
 The following is an excerpt of the generated i.MX8DXL EVK configuration, not a standalone replacement file:
 
 ```yaml
-config_version: bcu_1.1.132-0-gc16f604
+config_version: bcu_1.1.135-0-ge17fa3f
 boardname: imx8dxlevk
 mappings:
     - on_board_5v0        : { rsense1: 10      , rsense2: 10      , show_id: 1  }
@@ -854,7 +855,7 @@ When NCP45541 is enabled, R78 is bypassed. The sense resistance is R83 (10 Ω), 
 
 **4.5.2 Range selection**
 
-Use the live monitor keys or `-autoranging` as described in [Section 4.1](#41-modify-the-measurement-range). The former `israngefixed` and `extra_sr` configuration fields are not used in 1.1.132.
+Use the live monitor keys or `-autoranging` as described in [Section 4.1](#41-modify-the-measurement-range). The former `israngefixed` and `extra_sr` configuration fields are not used in 1.1.135.
 
 **4.5.3 Re-config the display order of the rails**
 
@@ -888,7 +889,7 @@ Only one client is served at a time. The server starts sampling on connection an
 Check out the documented version and initialize its submodules before building:
 
 ```sh
-git clone --branch bcu_1.1.132 --recurse-submodules https://github.com/nxp-imx/bcu.git
+git clone --branch bcu_1.1.135 --recurse-submodules https://github.com/nxp-imx/bcu.git
 cd bcu
 ```
 
@@ -931,6 +932,13 @@ cmake --build build --parallel
 Run the [same CMake commands](#53-macos-intel) in a native ARM64 terminal with ARM64 Homebrew (usually `/opt/homebrew`). The resulting binary is `build/bcu_mac`. Rosetta and x86 Homebrew libraries are not required for this native build.
 
 ## 6 Release Notes
+
+### Bcu_1.1.135
+
+- Removes repeated PCT2075 temperature-sensor initialization messages without changing temperature readings.
+- Generates `BCU.pdf` from the Wiki in GitHub Actions and attaches it to the draft release. The workflow checks that the Wiki version matches the release tag before generating the PDF.
+- Migrates the Snap package to `core24`, builds it from the same checkout as the recipe, and bundles the runtime libraries and FTDI udev rule. The devmode install and refresh hooks provision the rule without overwriting an existing one.
+- Fixes a build warning and generates the version header in the CMake build directory.
 
 ### Bcu_1.1.132
 
